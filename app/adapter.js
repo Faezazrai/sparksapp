@@ -248,6 +248,16 @@
       if (subscribed) await ch.track({ p: mine });
     });
 
+    // Tell the other phone whether Sparks is on screen here, so it can skip push notifications.
+    const onScreen = () => {
+      mine.side = me.side; mine.visible = !document.hidden; mine.ts = Date.now();
+      if (subscribed) ch.track({ p: mine }).catch(() => {});
+    };
+    mine.side = me.side; mine.visible = !document.hidden; mine.ts = Date.now();
+    document.addEventListener("visibilitychange", onScreen);
+    addEventListener("pagehide", () => { mine.visible = false; if (subscribed) ch.track({ p: mine }).catch(() => {}); });
+    setInterval(() => { if (!document.hidden) onScreen(); }, 60e3);
+
     return Object.freeze({
       async presence(patch) {
         for (const k in patch) { if (patch[k] === null) delete mine[k]; else mine[k] = patch[k]; }
@@ -347,6 +357,11 @@
   const lastSent = {};
   window.sparksNotify = (entry) => {
     if (!me || !entry || entry.k === "hold") return;
+    // Skip the push if the other person has Sparks open on screen right now: they'll see it in the app.
+    const otherSide = me.side === "sj" ? "pg" : "sj";
+    const otherOnScreen = roomApi && roomApi.peers().some((p) => !p.isMe && p.presence && p.presence.side === otherSide &&
+      p.presence.visible === true && Date.now() - (p.presence.ts || 0) < 150e3);
+    if (otherOnScreen) return;
     const gap = entry.k === "spark" ? 60e3 : entry.k === "chat" ? 2500 : 8e3;
     const now = Date.now();
     if (now - (lastSent[entry.k] || 0) < gap) return;
