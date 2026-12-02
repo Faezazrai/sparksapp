@@ -413,6 +413,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
 .seg button { border: none; background: none; border-radius: 11px; padding: 6px 10px; font-weight: 800; font-size: .8rem; color: var(--muted); }
 .seg button[aria-pressed="true"] { background: #fff; color: var(--pink-deep); box-shadow: 0 2px 0 var(--line); }
 .leaflet-control-attribution { font-size: 9px !important; }
+.lmap .leaflet-tile-pane { filter: saturate(.75) brightness(1.04) sepia(.08) hue-rotate(-12deg); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
 </style>
@@ -1721,8 +1722,8 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     const L = await loadLeaflet();
     if (lmap) return lmap;
     lmap = L.map("lmap", { zoomControl: false, attributionControl: true }).setView([2.6, 102.7], 7);   // between Subang Jaya and Pasir Gudang
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-      maxZoom: 19, subdomains: "abcd", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(lmap);
     return lmap;
   }
