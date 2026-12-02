@@ -2689,7 +2689,16 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     if (!db || !side) return;
     unsubs.push(db.doc("call/session").onSnapshot((snap) => onSession(snap.exists ? snap.data() : null), () => {}));
   }
-  addEventListener("pagehide", () => { if (call) hangUp("ended"); });
+  addEventListener("pagehide", (e) => { if (call && !e.persisted) hangUp("ended"); });
+  // Coming back to Sparks mid-call: iPhone pauses web-app microphones in the background, so restart it.
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || !call || !call.pc) return;
+    const t = call.local && call.local.getAudioTracks()[0];
+    if (!t || t.readyState === "ended" || t.muted) restartMic();
+    attachRemote();
+    if (call.video && call.local) { $("localVideo").srcObject = call.local; $("localVideo").play().catch(() => {}); }
+    navigator.wakeLock && navigator.wakeLock.request("screen").then((w) => (wakeLock = w)).catch(() => {});
+  });
 
   let recentLive = false, liveTimer;
   function incoming() {
