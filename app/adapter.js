@@ -377,6 +377,7 @@
       entry.k === "answer" ? "answered today's question. Your turn!" :
       entry.k === "quiz" ? "finished today's quiz. Your turn!" :
       entry.k === "meet" ? "set the date for your next meet-up 💗" :
+      entry.k === "loc" ? "is sharing their location with you 📍" :
       entry.k === "chat" ? String(entry.text || "sent you a message").slice(0, 150) :
       entry.k === "game" ? String(entry.text || "played a game with you 🎮").slice(0, 120) :
       entry.k === "win" ? `won a game of ${String(entry.text || "").slice(0, 40)} 🏆` :

@@ -394,6 +394,26 @@ html.chat-open, body.chat-open { height: 100%; overscroll-behavior: none; }
 body.chat-open .toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; }
 
+/* Live location */
+.lmap { position: relative; height: 250px; border-radius: 22px; overflow: hidden; border: 3px solid #fff; box-shadow: 0 6px 20px rgba(224,68,126,.15); background: var(--ice); z-index: 0; }
+.lmap-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 16px; color: var(--muted); font-weight: 700; z-index: 500; pointer-events: none; }
+.lmap-empty b { display: block; font-size: 2.2rem; }
+.locpin { display: flex; flex-direction: column; align-items: center; }
+.locpin .pp { width: 46px; height: 52px; filter: drop-shadow(0 3px 3px rgba(0,0,0,.25)); }
+.locpin .pp svg { width: 100%; height: 100%; }
+.locpin .pl { background: #fff; color: #c2185b; font: 800 11px Nunito, ui-rounded, system-ui, sans-serif; border-radius: 99px; padding: 1px 7px; box-shadow: 0 2px 0 #f5bfd3; white-space: nowrap; margin-top: -4px; }
+.locpin.stale { opacity: .55; }
+.locstat { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.locstat div { background: var(--well); border-radius: 16px; padding: 10px; min-width: 0; }
+.locstat b { display: block; font-family: var(--display); font-weight: 600; color: var(--pink-deep); }
+.locstat small { color: var(--muted); font-weight: 700; font-size: .78rem; overflow-wrap: anywhere; }
+.locdist { text-align: center; font-family: var(--display); font-weight: 600; font-size: 1.15rem; color: var(--pink-deep); }
+.locctl { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.seg { display: inline-flex; background: var(--well); border-radius: 14px; padding: 3px; gap: 3px; }
+.seg button { border: none; background: none; border-radius: 11px; padding: 6px 10px; font-weight: 800; font-size: .8rem; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: #fff; color: var(--pink-deep); box-shadow: 0 2px 0 var(--line); }
+.leaflet-control-attribution { font-size: 9px !important; }
+
 @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
 </style>
 
@@ -421,6 +441,24 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     </div>
     <p class="status" id="status">Opening your little corner…</p>
     <p class="together" id="together"></p>
+  </section>
+
+  <section class="card" aria-labelledby="hLoc" id="locCard">
+    <h2 id="hLoc">Where we are</h2>
+    <div class="lmap" id="lmap"><div class="lmap-empty" id="lmapEmpty"><span><b>📍</b>Turn on location sharing to see each other on the map.</span></div></div>
+    <p class="locdist" id="locDist" hidden></p>
+    <div class="locstat">
+      <div><b id="locMeName">You</b><small id="locMe">Not sharing</small></div>
+      <div><b id="locThemName">Sayang</b><small id="locThem">Not sharing</small></div>
+    </div>
+    <div class="locctl">
+      <button class="btn" type="button" id="locToggle">Share my location</button>
+      <div class="seg" role="group" aria-label="How exact">
+        <button type="button" id="locExact" aria-pressed="true">Exact</button>
+        <button type="button" id="locApprox" aria-pressed="false">About 1 km</button>
+      </div>
+    </div>
+    <p class="sub" id="locHint">Only the two of you can see this. Your spot updates while Sparks is open; phones don't let web apps track in the background.</p>
   </section>
 
   <section class="anniv" id="anniv" hidden aria-labelledby="annivTitle">
@@ -913,6 +951,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
         it.k === "pat" ? (it.s === side ? `patted ${nm(other(side))}'s penguin` : "patted your penguin") :
         it.k === "snow" ? (it.s === side ? `threw a snowball at ${nm(other(side))}'s penguin ❄️` : "threw a snowball at your penguin ❄️") :
         it.k === "win" ? `won a game of ${it.text} 🏆` :
+        it.k === "loc" ? "started sharing their location 📍" :
         it.k === "dress" ? `dressed their penguin up (${it.text === "none" ? "no outfit" : it.text})` :
         `“${it.text}”`));
       const tm = document.createElement("time"); tm.textContent = ago(it.t);
@@ -1383,6 +1422,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     else if (last.k === "dress") { toast(`${o}'s penguin has a new look`); hop(other(side)); }
     else if (last.k === "snow") { toast(`${o} threw a snowball at your penguin ❄️`); snowball(other(side), side, () => bonk(side)); }
     else if (last.k === "win") toast(`${o} won ${last.text} 🏆`);
+    else if (last.k === "loc") toast(`${o} is sharing their location 📍`);
   }
 
   // ---------- games ----------
@@ -1652,6 +1692,142 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     else renderC4(box);
     if (focused && $(focused)) { $(focused).value = keep; $(focused).focus(); }
   }
+
+  // ---------- live location ----------
+  const locs = { sj: null, pg: null };
+  let locWatch = null, locLastWrite = null, lmap = null, lmarkers = {}, leafletLoading = null, locFitted = false;
+  let locPrecise = ls.get("sparks.locPrecise") !== "0";
+  function havKm(a, b) {
+    const R = 6371, r = (d) => d * Math.PI / 180;
+    const dLa = r(b.lat - a.lat), dLo = r(b.lng - a.lng);
+    const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLo / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  const fmtKm = (km) => km < 1 ? `${Math.round(km * 1000)} m` : km < 20 ? `${km.toFixed(1)} km` : `${Math.round(km)} km`;
+  const sharingDoc = (d) => !!(d && d.sharing && typeof d.lat === "number");
+  function loadLeaflet() {
+    if (window.L) return Promise.resolve(window.L);
+    if (leafletLoading) return leafletLoading;
+    leafletLoading = new Promise((res, rej) => {
+      const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"; document.head.appendChild(css);
+      const js = document.createElement("script"); js.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+      js.onload = () => res(window.L); js.onerror = () => { leafletLoading = null; rej(new Error("map failed to load")); };
+      document.head.appendChild(js);
+    });
+    return leafletLoading;
+  }
+  async function ensureMap() {
+    if (lmap) return lmap;
+    const L = await loadLeaflet();
+    if (lmap) return lmap;
+    lmap = L.map("lmap", { zoomControl: false, attributionControl: true }).setView([2.6, 102.7], 7);   // between Subang Jaya and Pasir Gudang
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+      maxZoom: 19, subdomains: "abcd", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+    }).addTo(lmap);
+    return lmap;
+  }
+  function pinIcon(s0, stale) {
+    const acc = ((docOf(s0) || {}).acc) || defaultAcc(s0);
+    return window.L.divIcon({ className: "", iconSize: [60, 70], iconAnchor: [30, 66],
+      html: `<div class="locpin${stale ? " stale" : ""}"><div class="pp">${penguinSVG({ st: "happy", acc }, s0 === "pg")}</div><span class="pl">${esc(s0 === side ? "You" : nm(s0))}</span></div>` });
+  }
+  async function renderLoc() {
+    if (!side) return;
+    const o = other(side), me2 = locs[side], th = locs[o];
+    const meOn = sharingDoc(me2) && locWatch !== null, thOn = sharingDoc(th);
+    $("locThemName").textContent = nm(o);
+    $("locToggle").textContent = locWatch !== null ? "Stop sharing" : "Share my location";
+    $("locToggle").disabled = !db;
+    $("locExact").setAttribute("aria-pressed", String(locPrecise)); $("locApprox").setAttribute("aria-pressed", String(!locPrecise));
+    $("locMe").textContent = locWatch === null ? "Not sharing" : meOn ? `Sharing ${me2.precise ? "exact" : "approximate"} · updated ${ago(me2.at)}` : "Finding you…";
+    $("locThem").textContent = thOn ? `Sharing ${th.precise ? "exact" : "approximate"} · updated ${ago(th.at)}` : th && th.at && !th.sharing ? `Stopped sharing ${ago(th.at)}` : "Not sharing";
+    const pts = [];
+    if (meOn) pts.push([side, me2]); if (thOn) pts.push([o, th]);
+    $("lmapEmpty").hidden = pts.length > 0;
+    if (meOn && thOn) {
+      const km = havKm(me2, th);
+      $("locDist").hidden = false;
+      $("locDist").textContent = km < .2 ? "You're together! 💗" : `${fmtKm(km)} apart right now`;
+      document.querySelector(".wire .km").textContent = `${fmtKm(km)} apart`;
+    } else { $("locDist").hidden = true; document.querySelector(".wire .km").textContent = "312 km apart"; }
+    if (!pts.length) { for (const k of Object.keys(lmarkers)) { lmarkers[k].remove(); delete lmarkers[k]; } return; }
+    let map;
+    try { map = await ensureMap(); } catch { $("lmapEmpty").hidden = false; $("lmapEmpty").textContent = "The map couldn't load. Check your connection."; return; }
+    for (const s0 of SIDES) {
+      const d = s0 === side ? (meOn ? me2 : null) : (thOn ? th : null);
+      if (!d) { if (lmarkers[s0]) { lmarkers[s0].remove(); delete lmarkers[s0]; } continue; }
+      const stale = Date.now() - d.at > 60 * 60e3;
+      if (!lmarkers[s0]) lmarkers[s0] = window.L.marker([d.lat, d.lng], { icon: pinIcon(s0, stale) }).addTo(map);
+      else { lmarkers[s0].setLatLng([d.lat, d.lng]); lmarkers[s0].setIcon(pinIcon(s0, stale)); }
+    }
+    if (!locFitted || pts.length !== locFitted) {
+      locFitted = pts.length;
+      if (pts.length === 2) map.fitBounds(pts.map(([, d]) => [d.lat, d.lng]), { paddingTopLeft: [45, 85], paddingBottomRight: [45, 25], maxZoom: 15 });
+      else map.setView([pts[0][1].lat, pts[0][1].lng], 13);
+    }
+    setTimeout(() => map.invalidateSize(), 50);
+  }
+  async function writeLoc(data) {
+    try { await db.doc("loc/" + side).set(data); } catch { toast("Couldn't update your location."); }
+  }
+  function onPos(pos) {
+    const c = pos.coords;
+    let lat = c.latitude, lng = c.longitude;
+    if (!locPrecise) { lat = Math.round(lat * 100) / 100; lng = Math.round(lng * 100) / 100; }
+    const now = Date.now();
+    const moved = locLastWrite ? havKm(locLastWrite, { lat, lng }) * 1000 : Infinity;
+    if (locLastWrite && moved < 40 && now - locLastWrite.at < 60e3) return;   // only when moved or a minute passed
+    const d = { sharing: true, lat, lng, acc: Math.round(locPrecise ? c.accuracy : 1000), precise: locPrecise, at: now };
+    locLastWrite = d; locs[side] = d; renderLoc(); writeLoc(d);
+  }
+  function onPosErr(err) {
+    if (err.code === 1) { stopSharing(true); toast("Location is blocked. Allow it in your phone settings for Sparks."); }
+  }
+  function startWatch() {
+    if (!("geolocation" in navigator)) { toast("This phone can't share location here."); return false; }
+    if (locWatch !== null) return true;
+    locWatch = navigator.geolocation.watchPosition(onPos, onPosErr, { enableHighAccuracy: locPrecise, maximumAge: 15000, timeout: 30000 });
+    return true;
+  }
+  function stopWatch() { if (locWatch !== null) { navigator.geolocation.clearWatch(locWatch); locWatch = null; } }
+  function startSharing() {
+    if (!db || !side) return;
+    if (!startWatch()) return;
+    ls.set("sparks.locShare", "1"); locLastWrite = null;
+    const first = !(mine && (mine.feed || []).some((x) => x.k === "loc" && Date.now() - x.t < 6 * 3600e3));
+    if (first && mine && mineReady) { pushFeed({ k: "loc" }); renderFeed(); flushMine(); }
+    renderLoc();
+  }
+  function stopSharing(silent) {
+    stopWatch(); ls.set("sparks.locShare", "0");
+    locs[side] = { sharing: false, at: Date.now() }; locLastWrite = null;
+    if (db && side) writeLoc(locs[side]);
+    renderLoc();
+    if (!silent) toast("Stopped sharing your location");
+  }
+  $("locToggle").addEventListener("click", () => (locWatch !== null ? stopSharing() : startSharing()));
+  function setPrecise(v) {
+    locPrecise = v; ls.set("sparks.locPrecise", v ? "1" : "0");
+    if (locWatch !== null) { stopWatch(); locLastWrite = null; startWatch(); }
+    renderLoc();
+  }
+  $("locExact").addEventListener("click", () => setPrecise(true));
+  $("locApprox").addEventListener("click", () => setPrecise(false));
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopWatch();
+    else if (ls.get("sparks.locShare") === "1" && db && side) { locLastWrite = null; startWatch(); renderLoc(); }
+  });
+  function subscribeLoc() {
+    if (!db || !side) return;
+    for (const s0 of SIDES) unsubs.push(db.doc("loc/" + s0).onSnapshot((snap) => {
+      const d = snap.exists ? snap.data() : null;
+      if (s0 === side && locWatch !== null && locLastWrite) return;   // my own live fix is newer
+      locs[s0] = d; renderLoc();
+    }, () => {}));
+    if (ls.get("sparks.locShare") === "1") startWatch();
+    renderLoc();
+  }
+  setInterval(() => { if (side) renderLoc(); }, 60e3);
 
   // ---------- chat ----------
   const STICKERS = [
@@ -2001,6 +2177,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     for (const s of SIDES) unsubs.push(db.doc(`answers/${tk}_${s}`).onSnapshot((snap) => { answers[s] = snap.exists ? snap.data() : null; if (!editing) renderQ(); }, () => {}));
     subscribeGames();
     subscribeChat();
+    subscribeLoc();
     subscribeLetters();
     unsubs.push(db.doc("live/" + other(side)).onSnapshot((snap) => { liveOther = snap.exists ? snap.data() : null; renderStatus(); tickHold(); }, () => {}));
   }
