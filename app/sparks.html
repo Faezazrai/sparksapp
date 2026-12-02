@@ -198,7 +198,9 @@ button { cursor: pointer; }
 .chip:active { background: #ffd8e6; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
 .row > input { flex: 1; min-width: 0; }
-input, textarea { box-sizing: border-box; max-width: 100%; }
+input, textarea, select { box-sizing: border-box; max-width: 100%; font-size: 16px !important; }
+* { touch-action: manipulation; }
+.hold-btn { touch-action: none; }
 input[type="text"], input[type="datetime-local"], input[type="date"], textarea {
   background: var(--well); border: 2px solid var(--line); border-radius: 16px; padding: 10px 12px; width: 100%; color: var(--ink);
 }
