@@ -25,6 +25,30 @@
     }
   };
 
+  // ---------------- no zooming (iOS ignores user-scalable=no) ----------------
+  (function noZoom() {
+    const stop = (e) => e.preventDefault();
+    // pinch
+    document.addEventListener("gesturestart", stop, { passive: false });
+    document.addEventListener("gesturechange", stop, { passive: false });
+    document.addEventListener("gestureend", stop, { passive: false });
+    document.addEventListener("touchmove", (e) => { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, { passive: false });
+    // double-tap: cancel the zoom but still deliver the second tap
+    let lastTap = 0;
+    document.addEventListener("touchend", (e) => {
+      const now = Date.now();
+      if (now - lastTap < 350 && e.changedTouches.length === 1) {
+        e.preventDefault();
+        const t = e.target && e.target.closest ? e.target.closest("button, a, label, input, textarea, select, [role=tab]") : null;
+        if (t) {
+          if (t.matches("input, textarea, select")) t.focus();
+          else if (!t.disabled && !t.classList.contains("hold-btn")) t.click();
+        }
+      }
+      lastTap = now;
+    }, { passive: false });
+  })();
+
   const onDom = (fn) => (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", fn) : fn());
 
   // ---------------- sign-in ----------------
