@@ -67,35 +67,111 @@ button { cursor: pointer; }
 .status { text-align: center; color: var(--muted); font-size: .9rem; min-height: 1.5em; margin-top: 8px; }
 .status b { color: var(--pink-deep); }
 
-/* Penguin scene */
-.scene { position: relative; border-radius: 28px; overflow: hidden; border: 3px solid #fff;
-  background: linear-gradient(180deg, #ffe9f1 0%, #fff4f8 55%, var(--ice) 56%, var(--ice-2) 100%);
-  box-shadow: 0 10px 30px rgba(224,68,126,.18); padding: 14px 10px 12px; }
-.scene::before { content: ""; position: absolute; left: 8%; right: 8%; bottom: 46px; height: 26px; border-radius: 50%; background: #fff; opacity: .7; }
-.pens { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: end; justify-items: center; }
-.pen { display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: none; padding: 0; min-width: 0; }
-.peng { width: 112px; height: 130px; transition: transform .6s cubic-bezier(.3,1.5,.5,1); transform-origin: 50% 100%; }
+/* Penguin Island */
+.island-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.sky-label { color: var(--muted); font-weight: 800; font-size: .8rem; }
+.scene { position: relative; height: 262px; border-radius: 26px; overflow: hidden; border: 3px solid #fff;
+  box-shadow: 0 10px 30px rgba(224,68,126,.2); transition: background .8s; }
+.scene[data-sky="day"] { background: linear-gradient(180deg, #ffcfe0 0%, #ffe7ef 45%, #fff6f9 70%); }
+.scene[data-sky="evening"] { background: linear-gradient(180deg, #b9a0ec 0%, #f7a8c6 50%, #ffd2b0 75%); }
+.scene[data-sky="night"] { background: linear-gradient(180deg, #241a46 0%, #4a3570 55%, #7a5a92 80%); }
+.sun { position: absolute; top: 18px; right: 28px; width: 46px; height: 46px; border-radius: 50%; background: #ffd36e; box-shadow: 0 0 0 10px rgba(255,211,110,.25), 0 0 40px #ffd36e; transition: opacity .6s; }
+.scene[data-sky="evening"] .sun { top: 70px; background: #ffb36e; box-shadow: 0 0 0 10px rgba(255,179,110,.25), 0 0 40px #ff9a6e; }
+.scene[data-sky="night"] .sun { opacity: 0; }
+.moon { position: absolute; top: 20px; right: 34px; width: 38px; height: 38px; border-radius: 50%; box-shadow: -10px 6px 0 0 #fff3c8; opacity: 0; transition: opacity .6s; }
+.scene[data-sky="night"] .moon { opacity: 1; }
+.stars i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: 0; transition: opacity .6s; animation: twinkle 3s ease-in-out infinite; }
+.scene[data-sky="night"] .stars i { opacity: .9; }
+@keyframes twinkle { 50% { transform: scale(.4); } }
+.cloud { position: absolute; top: 40px; left: -80px; width: 70px; height: 22px; border-radius: 99px; background: rgba(255,255,255,.85); animation: drift 38s linear infinite; }
+.cloud::before, .cloud::after { content: ""; position: absolute; border-radius: 50%; background: inherit; }
+.cloud::before { width: 30px; height: 30px; left: 10px; top: -14px; }
+.cloud::after { width: 24px; height: 24px; left: 34px; top: -9px; }
+.cloud.c2 { top: 78px; transform: scale(.7); animation-duration: 52s; animation-delay: -20s; }
+.scene[data-sky="night"] .cloud { opacity: .25; }
+@keyframes drift { to { left: 110%; } }
+.land { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 128px; }
+.igloo { position: absolute; left: 50%; bottom: 74px; width: 76px; transform: translateX(-50%); }
+.flakes i { position: absolute; top: -10px; width: 5px; height: 5px; border-radius: 50%; background: #fff; opacity: .85; animation: snow linear infinite; }
+@keyframes snow { to { transform: translate(18px, 280px); } }
+.pens { position: absolute; left: 0; right: 0; bottom: 10px; display: grid; grid-template-columns: 1fr 1fr; align-items: end; justify-items: center; }
+.pen { display: flex; flex-direction: column; align-items: center; gap: 0; background: none; border: none; padding: 0; min-width: 0; cursor: pointer; }
+.peng { width: 118px; height: 136px; transition: transform .6s cubic-bezier(.3,1.5,.5,1); transform-origin: 50% 100%; }
 .peng svg { width: 100%; height: 100%; overflow: visible; animation: bob 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
 .pen:nth-child(2) .peng svg { animation-delay: -1.3s; }
 .peng.hop svg { animation: hop .55s ease-out; }
-.scene.together .pen:first-child .peng { transform: translateX(22%) rotate(4deg); }
-.scene.together .pen:last-child .peng { transform: translateX(-22%) rotate(-4deg); }
+.peng.bonk svg { animation: bonk .6s ease-out; }
+.pen-name { margin-top: -4px; background: #fff; color: var(--pink-deep); font-family: var(--display); font-weight: 600; font-size: .85rem; padding: 2px 12px; border-radius: 99px; box-shadow: 0 2px 0 var(--line); }
+.scene.together .pen:first-child .peng { transform: translateX(26%) rotate(4deg); }
+.scene.together .pen:last-child .peng { transform: translateX(-26%) rotate(-4deg); }
 .scene.reach-sj .pen:first-child .peng { transform: translateX(8%) rotate(5deg); }
 .scene.reach-pg .pen:last-child .peng { transform: translateX(-8%) rotate(-5deg); }
 .scene.together .flip-in { transform: rotate(-55deg); }
 .flip-in, .flip-out { transition: transform .5s ease; transform-box: fill-box; transform-origin: 50% 10%; }
-.pen-name { font-family: var(--display); font-weight: 600; font-size: .98rem; color: var(--ink); }
-.mood { font-size: .78rem; color: var(--muted); font-weight: 800; text-align: center; }
-.tummy { width: 84px; height: 8px; border-radius: 99px; background: #fff; border: 1px solid var(--line); overflow: hidden; }
-.tummy i { display: block; height: 100%; background: linear-gradient(90deg, var(--butter), var(--pink)); border-radius: 99px; transition: width .4s; }
-.zz { font-family: var(--display); fill: var(--muted); font-size: 16px; }
-.pet-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.pet-actions button { border: 2px solid var(--line); background: var(--card); border-radius: 16px; padding: 8px 4px; font-weight: 800; font-size: .86rem; line-height: 1.2; color: var(--ink); }
-.pet-actions button small { display: block; color: var(--muted); font-weight: 700; font-size: .72rem; }
-.pet-actions button:hover { border-color: var(--pink); }
-.pet-actions button:active { transform: scale(.96); }
+.zz { font-family: var(--display); fill: #fff; font-size: 16px; }
+.pen-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pstat { background: var(--well); border-radius: 18px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pstat-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.pstat-top b { font-family: var(--display); font-weight: 600; font-size: 1rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv { flex: none; background: var(--butter); color: #6b3a00; font-weight: 900; font-size: .72rem; padding: 2px 8px; border-radius: 99px; }
+.stat { display: grid; grid-template-columns: 22px 1fr; align-items: center; gap: 6px; font-size: .9rem; }
+.bar { height: 9px; border-radius: 99px; background: #fff; border: 1px solid var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 99px; transition: width .4s; }
+.bar.t i { background: linear-gradient(90deg, #7fc8f8, #4aa3e8); }
+.bar.j i { background: linear-gradient(90deg, var(--butter), var(--pink)); }
+.bar.l i { background: linear-gradient(90deg, #c7a6ff, #9b6cff); }
+.mood { font-size: .78rem; color: var(--muted); font-weight: 800; }
+.pet-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.act { display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: none; padding: 0; color: var(--ink); min-width: 0; }
+.act .ic { width: 56px; height: 56px; border-radius: 50%; background: #fff; border: 2px solid var(--line); display: grid; place-items: center; font-size: 1.6rem; box-shadow: 0 4px 0 var(--line); transition: transform .1s; }
+.act:active .ic { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+.act b { font-size: .82rem; font-weight: 800; }
+.act small { font-size: .68rem; color: var(--muted); font-weight: 700; text-align: center; line-height: 1.15; }
+.act:disabled { opacity: .5; }
 @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-4px) rotate(1.5deg); } }
 @keyframes hop { 0% { transform: translateY(0) scale(1, 1); } 25% { transform: translateY(0) scale(1.08, .9); } 55% { transform: translateY(-22px) scale(.95, 1.06); } 100% { transform: translateY(0) scale(1, 1); } }
+@keyframes bonk { 0% { transform: rotate(0); } 20% { transform: rotate(-12deg) translateX(-6px); } 45% { transform: rotate(9deg); } 70% { transform: rotate(-5deg); } 100% { transform: rotate(0); } }
+
+/* Games */
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--well); padding: 4px; border-radius: 16px; }
+.tab { border: none; background: none; border-radius: 12px; padding: 7px 2px; font-weight: 800; font-size: .74rem; color: var(--muted); line-height: 1.15; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tab span { font-size: 1.3rem; }
+.tab[aria-selected="true"] { background: #fff; color: var(--pink-deep); box-shadow: 0 2px 0 var(--line); }
+.game { display: flex; flex-direction: column; gap: 12px; }
+.gstatus { text-align: center; font-family: var(--display); font-weight: 600; font-size: 1.08rem; color: var(--pink-deep); }
+.gstatus.wait { color: var(--muted); }
+.scoreline { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; font-weight: 800; font-size: .85rem; color: var(--muted); }
+.scoreline b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.chipme { display: inline-flex; align-items: center; gap: 5px; }
+.dotp { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.dotp.sj { background: var(--pink); } .dotp.pg { background: var(--butter); }
+.ttt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 270px; margin: 0 auto; }
+.ttt button { aspect-ratio: 1; border-radius: 18px; border: 2px solid var(--line); background: var(--well); font-size: 2.3rem; font-weight: 900; line-height: 1; padding: 0; }
+.ttt button.sj { color: var(--pink-deep); } .ttt button.pg { color: #d9931d; }
+.ttt button.win, .c4 button.win { background: #fff0b8; }
+.c4 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; background: var(--pink-deep); padding: 8px; border-radius: 18px; width: 100%; max-width: 340px; margin: 0 auto; }
+.c4 button { aspect-ratio: 1; border-radius: 50%; border: none; background: #fff; padding: 0; transition: background .2s; }
+.c4 button.sj { background: var(--pink); box-shadow: inset 0 -3px 0 rgba(0,0,0,.15); }
+.c4 button.pg { background: var(--butter); box-shadow: inset 0 -3px 0 rgba(0,0,0,.15); }
+.c4 button.win { outline: 3px solid #fff; outline-offset: -3px; }
+.c4 button.drop { animation: drop .35s ease-in; }
+@keyframes drop { from { transform: translateY(-180px); } }
+.wgrid { display: grid; gap: 5px; width: 100%; max-width: 250px; margin: 0 auto; }
+.wrow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.wcell { aspect-ratio: 1; border-radius: 10px; border: 2px solid var(--line); display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 1.25rem; text-transform: uppercase; background: #fff; color: var(--ink); }
+.wcell.g { background: #4fbf85; border-color: #4fbf85; color: #fff; }
+.wcell.y { background: var(--butter); border-color: var(--butter); color: #6b3a00; }
+.wcell.x { background: #c9b0bf; border-color: #c9b0bf; color: #fff; }
+.hint { text-align: center; background: var(--well); border-radius: 14px; padding: 8px 12px; font-weight: 700; }
+.wordin { text-transform: uppercase; letter-spacing: 6px; text-align: center; font-family: var(--display); font-size: 1.2rem; }
+.rps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.rps button { border: 2px solid var(--line); background: var(--well); border-radius: 20px; padding: 12px 4px 8px; font-size: 2.2rem; line-height: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.rps button small { font-size: .74rem; font-weight: 800; color: var(--muted); }
+.reveal { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; text-align: center; gap: 6px; }
+.reveal b { display: block; font-size: 3rem; line-height: 1.1; }
+.reveal small { color: var(--muted); font-weight: 800; }
+.reveal .vs { font-family: var(--display); font-weight: 700; color: var(--pink-deep); }
+.gfoot { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
 
 /* Spark button */
 .hero { display: flex; flex-direction: column; align-items: center; gap: 12px; }
@@ -122,6 +198,7 @@ button { cursor: pointer; }
 .chip:active { background: #ffd8e6; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
 .row > input { flex: 1; min-width: 0; }
+input, textarea { box-sizing: border-box; max-width: 100%; }
 input[type="text"], input[type="datetime-local"], input[type="date"], textarea {
   background: var(--well); border: 2px solid var(--line); border-radius: 16px; padding: 10px 12px; width: 100%; color: var(--ink);
 }
@@ -155,20 +232,6 @@ textarea { resize: vertical; min-height: 70px; }
 .ans p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .locked { color: var(--muted); font-style: italic; }
 
-/* Quiz */
-.quiz { display: flex; flex-direction: column; gap: 14px; }
-.qz { display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; border-bottom: 2px dashed var(--line); }
-.qz:last-of-type { border-bottom: none; }
-.qz-title { font-family: var(--display); font-weight: 600; }
-.qz-line { display: grid; grid-template-columns: 92px 1fr 1fr; gap: 6px; align-items: center; }
-.qz-line > span { color: var(--muted); font-size: .8rem; font-weight: 800; }
-.opt { border: 2px solid var(--line); background: var(--well); border-radius: 14px; padding: 7px 6px; font-weight: 800; font-size: .86rem; min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
-.opt[aria-pressed="true"] { background: var(--pink); border-color: var(--pink); color: var(--on-pink); }
-.opt.guess[aria-pressed="true"] { background: var(--butter); border-color: var(--butter); color: #6b3a00; }
-.res { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-size: .9rem; }
-.res .mark { font-weight: 800; }
-.ok { color: var(--pink-deep); }
-.no { color: var(--muted); }
 .score { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; }
 .score div { background: var(--well); border-radius: 16px; padding: 10px; }
 .score b { display: block; font-family: var(--display); font-size: 1.6rem; color: var(--pink-deep); font-variant-numeric: tabular-nums; }
@@ -290,29 +353,59 @@ body.monthsary {
   </section>
 
   <section class="card" aria-labelledby="hPets" style="gap:14px">
-    <h2 id="hPets">Your penguins</h2>
-    <div class="scene" id="scene">
+    <div class="island-head"><h2 id="hPets">Penguin Island</h2><span class="sky-label" id="skyLabel"></span></div>
+    <div class="scene" id="scene" data-sky="day">
+      <span class="sun" aria-hidden="true"></span><span class="moon" aria-hidden="true"></span>
+      <div class="stars" id="islandStars" aria-hidden="true"></div>
+      <span class="cloud" aria-hidden="true"></span><span class="cloud c2" aria-hidden="true"></span>
+      <svg class="land" viewBox="0 0 400 128" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 58 L40 30 L70 48 L110 14 L150 46 L190 28 L230 52 L270 20 L310 44 L350 26 L400 50 L400 128 L0 128Z" fill="#d6ecfb"/>
+        <path d="M110 14 L98 26 L110 23 L122 27Z M270 20 L258 32 L270 29 L282 33Z" fill="#fff"/>
+        <path d="M0 78 Q100 60 200 72 T400 70 L400 128 L0 128Z" fill="#f4fbff"/>
+        <path d="M0 96 Q120 84 220 94 T400 92 L400 128 L0 128Z" fill="#e3f2fc"/>
+        <ellipse cx="200" cy="112" rx="34" ry="7" fill="#a9d8f5"/>
+        <path d="M200 116 l-6 -6 a4 4 0 0 1 6 -5 a4 4 0 0 1 6 5z" fill="#ff8fb4"/>
+      </svg>
+      <svg class="igloo" viewBox="0 0 80 50" aria-hidden="true">
+        <path d="M4 48 A36 36 0 0 1 76 48 Z" fill="#fff" stroke="#cfe6f7" stroke-width="2"/>
+        <path d="M14 30 H66 M8 40 H72 M28 20 H52 M26 30 V40 M40 20 V30 M54 30 V40 M34 40 V48 M48 40 V48" stroke="#cfe6f7" stroke-width="1.5"/>
+        <path d="M30 48 V40 A10 10 0 0 1 50 40 V48 Z" fill="#8fb9d8"/>
+      </svg>
+      <div class="flakes" id="flakes" aria-hidden="true"></div>
       <div class="pens">
         <button class="pen" type="button" id="pen-sj" aria-label="Penguin">
           <div class="peng" id="peng-sj"></div>
           <span class="pen-name" id="penname-sj">Baby</span>
-          <span class="tummy" title="Tummy"><i id="tummy-sj" style="width:50%"></i></span>
-          <span class="mood" id="mood-sj"></span>
         </button>
         <button class="pen" type="button" id="pen-pg" aria-label="Penguin">
           <div class="peng" id="peng-pg"></div>
           <span class="pen-name" id="penname-pg">Sayang</span>
-          <span class="tummy" title="Tummy"><i id="tummy-pg" style="width:50%"></i></span>
-          <span class="mood" id="mood-pg"></span>
         </button>
       </div>
     </div>
-    <p class="sub" id="petHint">You look after their penguin, they look after yours. Tap their penguin to give it a pat.</p>
-    <div class="pet-actions">
-      <button type="button" id="petFeed">Feed fish<small id="petFeedSub">to their penguin</small></button>
-      <button type="button" id="petPat">Give a pat<small id="petPatSub">their penguin</small></button>
-      <button type="button" id="petDress">Dress up<small id="petDressSub">your penguin</small></button>
+    <div class="pen-stats">
+      <div class="pstat">
+        <div class="pstat-top"><b id="pname-sj">Baby's penguin</b><span class="lv" id="lv-sj">Lv 1</span></div>
+        <div class="stat" title="Tummy"><span aria-hidden="true">🐟</span><span class="bar t"><i id="tummy-sj" style="width:50%"></i></span></div>
+        <div class="stat" title="Happiness"><span aria-hidden="true">💗</span><span class="bar j"><i id="joy-sj" style="width:50%"></i></span></div>
+        <div class="stat" title="Love level progress"><span aria-hidden="true">⭐</span><span class="bar l"><i id="love-sj" style="width:0%"></i></span></div>
+        <span class="mood" id="mood-sj"></span>
+      </div>
+      <div class="pstat">
+        <div class="pstat-top"><b id="pname-pg">Sayang's penguin</b><span class="lv" id="lv-pg">Lv 1</span></div>
+        <div class="stat" title="Tummy"><span aria-hidden="true">🐟</span><span class="bar t"><i id="tummy-pg" style="width:50%"></i></span></div>
+        <div class="stat" title="Happiness"><span aria-hidden="true">💗</span><span class="bar j"><i id="joy-pg" style="width:50%"></i></span></div>
+        <div class="stat" title="Love level progress"><span aria-hidden="true">⭐</span><span class="bar l"><i id="love-pg" style="width:0%"></i></span></div>
+        <span class="mood" id="mood-pg"></span>
+      </div>
     </div>
+    <div class="pet-actions">
+      <button class="act" type="button" id="petFeed"><span class="ic" aria-hidden="true">🐟</span><b>Feed</b><small id="petFeedSub">their penguin</small></button>
+      <button class="act" type="button" id="petPat"><span class="ic" aria-hidden="true">🫶</span><b>Pat</b><small id="petPatSub">their penguin</small></button>
+      <button class="act" type="button" id="petSnow"><span class="ic" aria-hidden="true">❄️</span><b>Snowball</b><small id="petSnowSub">throw one!</small></button>
+      <button class="act" type="button" id="petDress"><span class="ic" aria-hidden="true">🎀</span><b>Dress up</b><small id="petDressSub">your penguin</small></button>
+    </div>
+    <p class="sub" id="petHint">You look after their penguin, they look after yours. Each feed, pat or snowball raises its love level.</p>
   </section>
 
   <section class="hero" aria-label="Send a spark">
@@ -381,10 +474,15 @@ body.monthsary {
     <div id="qBody" class="ans-list" style="display:flex;flex-direction:column;gap:10px"></div>
   </section>
 
-  <section class="card" aria-labelledby="hQuiz">
-    <h2 id="hQuiz">How well do you know me?</h2>
-    <p class="sub" id="quizSub">Five this-or-thats a day. Pick your own answer, then guess theirs.</p>
-    <div class="quiz" id="quiz"></div>
+  <section class="card" aria-labelledby="hGames">
+    <h2 id="hGames">Games</h2>
+    <div class="tabs" role="tablist" id="gameTabs">
+      <button class="tab" role="tab" type="button" data-g="c4"><span aria-hidden="true">🔴</span>Four in a Row</button>
+      <button class="tab" role="tab" type="button" data-g="ttt"><span aria-hidden="true">❌</span>Tic-Tac-Toe</button>
+      <button class="tab" role="tab" type="button" data-g="word"><span aria-hidden="true">🔤</span>Secret Word</button>
+      <button class="tab" role="tab" type="button" data-g="rps"><span aria-hidden="true">✊</span>Rock Paper Scissors</button>
+    </div>
+    <div class="game" id="game" role="tabpanel"></div>
   </section>
 
   <section class="card" aria-labelledby="hLetters" id="lettersCard">
@@ -586,45 +684,6 @@ body.monthsary {
     "What's the hardest part of distance, and how did we get through it?"
   ];
 
-  // This-or-that pairs for the quiz: 5 a day, shuffled, so a full round takes a month.
-  const QUIZ = [
-    ["Nasi lemak", "Roti canai"], ["Beach", "Mountains"], ["Morning person", "Night owl"], ["Text", "Voice note"],
-    ["Cats", "Dogs"], ["Sweet", "Spicy"], ["Movie night in", "Night out"], ["Teh tarik", "Kopi ais"],
-    ["Rain", "Sunshine"], ["Plan everything", "Go with the flow"], ["Mamak", "Café"], ["Horror", "Romcom"],
-    ["Big birthday party", "Quiet dinner"], ["Shopping mall", "Pasar malam"], ["Call", "Chat"], ["Ice cream", "Cake"],
-    ["Early to the airport", "Just in time"], ["Window seat", "Aisle seat"], ["Sleep in", "Wake up early"], ["Durian, yes", "Durian, no way"],
-    ["Chicken", "Beef"], ["Bubble tea", "Coconut shake"], ["Road trip", "Flight"], ["KFC", "McD"],
-    ["Drama series", "Movies"], ["Sunrise", "Sunset"], ["Handwritten letter", "Surprise gift"], ["Say sorry first", "Need time first"],
-    ["Netflix", "YouTube"], ["Pedas gila", "Pedas sikit je"], ["Cuddles", "Holding hands"], ["Pizza", "Burger"],
-    ["Theme park", "Museum"], ["Rainy day nap", "Rainy day snacks"], ["Matching outfits", "No thanks"], ["Breakfast date", "Dinner date"],
-    ["Singing in the car", "Quiet drive"], ["Photos of food", "Photos of us"], ["Hot weather", "Air-cond cold"], ["Sambal", "Kicap"],
-    ["Nasi goreng", "Mee goreng"], ["Satay", "Ayam percik"], ["Cendol", "ABC"], ["Milo ais", "Milo panas"],
-    ["Roti john", "Murtabak"], ["Laksa", "Mee rebus"], ["Teh O ais limau", "Sirap bandung"], ["Kuih", "Cookies"],
-    ["Sushi", "Korean BBQ"], ["Fries", "Wedges"], ["Chocolate", "Strawberry"], ["Popcorn sweet", "Popcorn salty"],
-    ["Instant noodles", "Fried rice"], ["Grab food", "Cook at home"], ["Seafood", "Steak"], ["Mango", "Watermelon"],
-    ["Starbucks", "Zus Coffee"], ["Tealive", "Chagee"], ["Breakfast", "Supper"], ["Eat first", "Shower first"],
-    ["Cinema", "Bowling"], ["Karaoke", "Escape room"], ["Picnic", "Café hopping"], ["Night market", "Fancy dinner"],
-    ["Aquarium", "Zoo"], ["Board games", "Video games"], ["Ice skating", "Go-kart"], ["Beach walk", "Hill hike"],
-    ["Langkawi", "Penang"], ["Melaka", "Ipoh"], ["Cameron Highlands", "Genting"], ["Japan", "Korea"],
-    ["Bali", "Bangkok"], ["Paris", "London"], ["Camping", "Hotel"], ["Staycation", "Overseas trip"],
-    ["Travel light", "Overpack"], ["Plan the trip", "Surprise trip"], ["Train", "Car"], ["Sea view", "City view"],
-    ["Introvert", "Extrovert"], ["Overthinker", "Chill"], ["Cry at movies", "Never"], ["Early replier", "Late replier"],
-    ["Tidy room", "Organised chaos"], ["Saver", "Spender"], ["Lose things", "Never lose things"], ["Fast walker", "Slow walker"],
-    ["Morning shower", "Night shower"], ["Hot drinks", "Cold drinks"], ["Dark mode", "Light mode"], ["Alarm once", "Snooze 5 times"],
-    ["Left side of bed", "Right side of bed"], ["Blanket always", "Kick it off"], ["Fan", "Air-cond"], ["Socks in bed", "Never"],
-    ["Texting with emojis", "Plain text"], ["Long messages", "Short messages"], ["Call at night", "Call in the morning"], ["Stickers", "GIFs"],
-    ["Pop", "R&B"], ["K-pop", "Malay songs"], ["Concert", "Listening at home"], ["Sing loudly", "Hum quietly"],
-    ["Comedy", "Thriller"], ["Anime", "K-drama"], ["Rewatch favourites", "Always something new"], ["Spoilers fine", "No spoilers"],
-    ["Read the book", "Watch the movie"], ["TikTok", "Instagram"], ["Photo dump", "One perfect photo"], ["Selfie", "Someone else takes it"],
-    ["Love letters", "Love songs"], ["Flowers", "Chocolates"], ["Surprise visit", "Planned visit"], ["Kiss on forehead", "Kiss on cheek"],
-    ["Hug from behind", "Face-to-face hug"], ["Pet names", "Real names"], ["Big gestures", "Small daily things"], ["Public affection", "Private only"],
-    ["Couple rings", "Couple keychains"], ["Anniversary trip", "Anniversary dinner"], ["Say I love you first", "Wait to hear it"], ["Jealous a bit", "Never jealous"],
-    ["Wedding big", "Wedding small"], ["Kids early", "Kids later"], ["City house", "Kampung house"], ["Cat in the house", "Fish tank"],
-    ["Cook together", "One cooks, one washes"], ["Gym together", "Walk together"], ["Shopping together", "Shopping alone"], ["Matching pyjamas", "No way"],
-    ["Superpower: fly", "Superpower: teleport"], ["Be invisible", "Read minds"], ["Live by the sea", "Live in the hills"], ["Past", "Future"],
-    ["Summer forever", "Rainy season forever"], ["Rich but busy", "Simple but free"], ["Famous", "Private"], ["Know the ending", "Be surprised"],
-    ["Pineapple on pizza", "Absolutely not"], ["Ketchup", "Chilli sauce"], ["Crunchy", "Soft"], ["Last bite", "Give it away"]
-  ];
 
   // ---------- local per-phone convenience ----------
   const ls = {
@@ -645,8 +704,6 @@ body.monthsary {
   let peers = [];
   let holding = false;
   let liveOther = null;                       // their hold state from the shared store
-  const quizDocs = { sj: null, pg: null };
-  let qzPick = { me: [], guess: [] };
   let since = "2026-08-14";                    // together since (shared/config.since)
   let bucket = [];                             // shared/bucket items
   const letters = {};                          // "YYYY-MM-DD_side" -> {text, at}
@@ -751,6 +808,8 @@ body.monthsary {
         it.k === "bucketdone" ? `ticked off: “${it.text}”` :
         it.k === "fish" ? (it.s === side ? `fed ${nm(other(side))}'s penguin a fish` : "fed your penguin a fish") :
         it.k === "pat" ? (it.s === side ? `patted ${nm(other(side))}'s penguin` : "patted your penguin") :
+        it.k === "snow" ? (it.s === side ? `threw a snowball at ${nm(other(side))}'s penguin ❄️` : "threw a snowball at your penguin ❄️") :
+        it.k === "win" ? `won a game of ${it.text} 🏆` :
         it.k === "dress" ? `dressed their penguin up (${it.text === "none" ? "no outfit" : it.text})` :
         `“${it.text}”`));
       const tm = document.createElement("time"); tm.textContent = ago(it.t);
@@ -935,7 +994,6 @@ body.monthsary {
     return a;
   }
   const QORDER = shuffled(QUESTIONS.length, 1414);
-  const QZORDER = shuffled(QUIZ.length, 2828);
   function todaysQuestion() {
     const tg = together();
     if (tg.isDay || preview()) return MONTHSARY_Q[Math.max(0, tg.months - 1) % MONTHSARY_Q.length];
@@ -1194,7 +1252,7 @@ body.monthsary {
     if (mine && mineReady) { pushFeed({ k: "bucket", text: v.slice(0, 80) }); renderFeed(); flushMine(); }
   });
 
-  function renderAll() { renderTogether(); renderMood(); renderLetters(); renderBucket(); renderPets(); renderNames(); renderCounts(); renderStatus(); renderFeed(); renderQ(); renderQuiz(); renderMeet(); setEnabled(); }
+  function renderAll() { renderTogether(); renderMood(); renderLetters(); renderBucket(); renderPets(); renderNames(); renderCounts(); renderStatus(); renderFeed(); renderQ(); renderGames(); renderMeet(); setEnabled(); }
 
   // ---------- incoming sparks, notes and answers (from their saved feed) ----------
   let seenTheirTs = Number(ls.get("sparks.seenTs") || 0);
@@ -1212,7 +1270,6 @@ body.monthsary {
     if (last.k === "note") { toast(`${o}: ${String(last.text || "").slice(0, 140)}`); burstCenter(); }
     else if (last.k === "spark" && !recentLive) toast(`${o} sent you ${last.n > 1 ? last.n + " sparks" : "a spark"}`);
     else if (last.k === "answer") toast(`${o} answered today's question`);
-    else if (last.k === "quiz") toast(`${o} finished today's quiz`);
     else if (last.k === "meet") toast(`${o} set the next meet-up`);
     else if (last.k === "mood") toast(`${o} is feeling ${last.text}`);
     else if (last.k === "letter") toast(`${o} wrote you a monthsary letter 💌`);
@@ -1221,86 +1278,278 @@ body.monthsary {
     else if (last.k === "fish") { toast(`${o} fed your penguin a fish`); hop(side); const [x, y] = penPoint(side); fishRain(x, y); }
     else if (last.k === "pat") { toast(`${o} patted your penguin`); hop(side); const [x, y] = penPoint(side); burst(x, y, 20, true); }
     else if (last.k === "dress") { toast(`${o}'s penguin has a new look`); hop(other(side)); }
+    else if (last.k === "snow") { toast(`${o} threw a snowball at your penguin ❄️`); snowball(other(side), side, () => bonk(side)); }
+    else if (last.k === "win") toast(`${o} won ${last.text} 🏆`);
   }
 
-  // ---------- quiz ----------
-  const quizItems = () => [0, 1, 2, 3, 4].map((i) => QUIZ[QZORDER[(dayIndex() * 5 + i) % QZORDER.length]]);
-  function renderQuiz() {
-    const box = $("quiz"); box.textContent = "";
-    if (!side) return;
-    const o = other(side), oN = nm(o), items = quizItems();
-    const my = quizDocs[side], their = quizDocs[o];
-    if (!my) {
-      items.forEach((pair, i) => {
-        const q = document.createElement("div"); q.className = "qz";
-        const t = document.createElement("div"); t.className = "qz-title"; t.textContent = `${pair[0]} or ${pair[1]}?`;
-        q.appendChild(t);
-        for (const kind of ["me", "guess"]) {
-          const line = document.createElement("div"); line.className = "qz-line";
-          const lab = document.createElement("span"); lab.textContent = kind === "me" ? "You" : `Guess ${oN}`;
-          line.appendChild(lab);
-          pair.forEach((opt, j) => {
-            const b = document.createElement("button"); b.type = "button"; b.className = "opt" + (kind === "guess" ? " guess" : "");
-            b.textContent = opt; b.setAttribute("aria-pressed", String(qzPick[kind][i] === j));
-            b.addEventListener("click", () => { qzPick[kind][i] = j; renderQuiz(); });
-            line.appendChild(b);
-          });
-          q.appendChild(line);
+  // ---------- games ----------
+  const GNAME = { c4: "Four in a Row", ttt: "Tic-Tac-Toe", word: "Secret Word", rps: "Rock Paper Scissors" };
+  const games = { c4: null, ttt: null, word: null, rps_sj: null, rps_pg: null };
+  const gameSeen = {};
+  let gameTab = ls.get("sparks.game") || "c4";
+  let gameSubs = [];
+  for (const b of document.querySelectorAll("#gameTabs .tab")) b.addEventListener("click", () => { gameTab = b.dataset.g; ls.set("sparks.game", gameTab); renderGames(); });
+
+  function subscribeGames() {
+    gameSubs.splice(0).forEach((u) => u());
+    if (!db || !side) return;
+    for (const id of Object.keys(games)) {
+      gameSubs.push(db.doc("games/" + id).onSnapshot((snap) => {
+        const d = snap.exists ? snap.data() : null;
+        const first = !(id in gameSeen);
+        games[id] = d;
+        const stamp = d ? d.at || 0 : 0;
+        if (!first && d && stamp > (gameSeen[id] || 0) && d.lastBy === other(side)) {
+          const g = id.startsWith("rps") ? "rps" : id;
+          toast(`${nm(other(side))} played ${GNAME[g]}${d.turn === side ? ". Your turn!" : ""}`);
         }
-        box.appendChild(q);
+        gameSeen[id] = stamp;
+        renderGames();
+      }, () => {}));
+    }
+  }
+  async function saveGame(id, data, label) {
+    data.lastBy = side; data.at = Date.now();
+    games[id] = data; gameSeen[id] = data.at; renderGames();
+    try { await db.doc("games/" + id).set(data); }
+    catch { toast("Couldn't save your move. Try again."); return; }
+    if (label) notifyHook({ k: "game", text: label });
+  }
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  function scoreLine(score) {
+    const o = other(side), line = el("div", "scoreline");
+    const me = el("span", "chipme"); me.append(el("i", "dotp " + side), document.createTextNode("You "), el("b", "", String((score && score[side]) || 0)));
+    const th = el("span", "chipme"); th.append(el("i", "dotp " + o), document.createTextNode(nm(o) + " "), el("b", "", String((score && score[o]) || 0)));
+    line.append(me, th); return line;
+  }
+  function statusFor(g, name) {
+    const o = other(side);
+    if (!g) return ["Tap to make the first move", ""];
+    if (g.winner === "draw") return ["It's a draw!", ""];
+    if (g.winner) return [g.winner === side ? "You win! 🎉" : `${nm(o)} wins this one 🏆`, ""];
+    return g.turn === side ? ["Your turn", ""] : [`Waiting for ${nm(o)}…`, "wait"];
+  }
+  function winGame(g, name) {
+    g.score = g.score || { sj: 0, pg: 0 };
+    g.score[side] = (g.score[side] || 0) + 1;
+    if (mine && mineReady) { pushFeed({ k: "win", text: name }); renderFeed(); flushMine(); }
+    const r = $("game").getBoundingClientRect(); burst(r.left + r.width / 2, r.top + 60, 60, true);
+  }
+  function newGameButton(id, make) {
+    const b = el("button", "btn", "New game"); b.type = "button";
+    b.addEventListener("click", () => { const old = games[id] || {}; saveGame(id, make(old)); });
+    const f = el("div", "gfoot"); f.appendChild(b); return f;
+  }
+  function lines(n, size, need) {
+    // all winning lines for an n-column grid with `size` cells
+    const rows = size / n, L = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < n; c++)
+      for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+        const cells = [];
+        for (let k = 0; k < need; k++) { const rr = r + dr * k, cc = c + dc * k; if (rr < 0 || rr >= rows || cc < 0 || cc >= n) break; cells.push(rr * n + cc); }
+        if (cells.length === need) L.push(cells);
+      }
+    return L;
+  }
+  const TTT_LINES = lines(3, 9, 3), C4_LINES = lines(7, 42, 4);
+  function findWin(board, L) { for (const l of L) { const v = board[l[0]]; if (v && l.every((i) => board[i] === v)) return l; } return null; }
+
+  function renderTTT(box) {
+    const g = games.ttt, board = (g && g.board) || Array(9).fill("");
+    const [st, cls] = statusFor(g);
+    box.append(el("div", "gstatus " + cls, st), scoreLine(g && g.score));
+    const grid = el("div", "ttt");
+    board.forEach((v, i) => {
+      const b = el("button", v ? v : "", v === "sj" ? "♥" : v === "pg" ? "✿" : ""); b.type = "button";
+      b.setAttribute("aria-label", v ? `${v === side ? "You" : nm(v)} at ${i + 1}` : `Empty square ${i + 1}`);
+      if (g && g.line && g.line.includes(i)) b.classList.add("win");
+      b.disabled = !db || !!v || (g && (g.winner || g.turn !== side));
+      b.addEventListener("click", () => {
+        const cur = games.ttt ? JSON.parse(JSON.stringify(games.ttt)) : { board: Array(9).fill(""), score: { sj: 0, pg: 0 }, starter: side };
+        if (cur.winner || cur.board[i] || (cur.turn && cur.turn !== side)) return;
+        cur.board[i] = side;
+        const w = findWin(cur.board, TTT_LINES);
+        if (w) { cur.winner = side; cur.line = w; winGame(cur, GNAME.ttt); }
+        else if (cur.board.every(Boolean)) cur.winner = "draw";
+        cur.turn = other(side);
+        saveGame("ttt", cur, cur.winner ? `finished Tic-Tac-Toe` : `played Tic-Tac-Toe. Your turn! 🎮`);
       });
-      const done = [0, 1, 2, 3, 4].every((i) => qzPick.me[i] != null && qzPick.guess[i] != null);
-      const row = document.createElement("div"); row.className = "row"; row.style.alignItems = "center"; row.style.justifyContent = "space-between";
-      const hint = document.createElement("span"); hint.className = "sub";
-      hint.textContent = their ? `${oN} already played. Finish to see the results.` : "Results show once you've both played.";
-      const btn = document.createElement("button"); btn.className = "btn"; btn.type = "button"; btn.textContent = "Lock in";
-      btn.disabled = !done || !db;
-      btn.addEventListener("click", async () => {
-        btn.disabled = true;
-        try {
-          await db.doc(`quiz/${todayKey()}_${side}`).set({ me: qzPick.me.slice(0, 5), guess: qzPick.guess.slice(0, 5), at: Date.now() });
-        } catch { toast("Couldn't save. Try again."); btn.disabled = false; }
+      grid.appendChild(b);
+    });
+    box.appendChild(grid);
+    box.appendChild(el("p", "sub", `You are ${side === "sj" ? "♥" : "✿"}. Get three in a row.`));
+    if (g && g.winner) box.appendChild(newGameButton("ttt", (old) => ({ board: Array(9).fill(""), score: old.score || { sj: 0, pg: 0 }, starter: other(old.starter || side), turn: other(old.starter || side), winner: "", line: [] })));
+  }
+
+  let lastDrop = -1;
+  function renderC4(box) {
+    const g = games.c4, board = (g && g.board) || Array(42).fill("");
+    const [st, cls] = statusFor(g);
+    box.append(el("div", "gstatus " + cls, st), scoreLine(g && g.score));
+    const grid = el("div", "c4");
+    board.forEach((v, i) => {
+      const b = el("button", v || ""); b.type = "button";
+      const col = i % 7;
+      b.setAttribute("aria-label", `Column ${col + 1}`);
+      if (g && g.line && g.line.includes(i)) b.classList.add("win");
+      if (g && g.last === i && lastDrop !== g.at) b.classList.add("drop");
+      b.disabled = !db || (g && (g.winner || g.turn !== side));
+      b.addEventListener("click", () => {
+        const cur = games.c4 ? JSON.parse(JSON.stringify(games.c4)) : { board: Array(42).fill(""), score: { sj: 0, pg: 0 }, starter: side };
+        if (cur.winner || (cur.turn && cur.turn !== side)) return;
+        let spot = -1;
+        for (let r = 5; r >= 0; r--) if (!cur.board[r * 7 + col]) { spot = r * 7 + col; break; }
+        if (spot < 0) { toast("That column is full"); return; }
+        cur.board[spot] = side; cur.last = spot;
+        const w = findWin(cur.board, C4_LINES);
+        if (w) { cur.winner = side; cur.line = w; winGame(cur, GNAME.c4); }
+        else if (cur.board.every(Boolean)) cur.winner = "draw";
+        cur.turn = other(side);
+        saveGame("c4", cur, cur.winner ? `finished Four in a Row` : `played Four in a Row. Your turn! 🎮`);
       });
-      row.append(hint, btn); box.appendChild(row);
+      grid.appendChild(b);
+    });
+    if (g) setTimeout(() => (lastDrop = g.at), 400);
+    box.appendChild(grid);
+    box.appendChild(el("p", "sub", `Tap a column to drop your ${side === "sj" ? "pink" : "gold"} piece. Four in a line wins.`));
+    if (g && g.winner) box.appendChild(newGameButton("c4", (old) => ({ board: Array(42).fill(""), score: old.score || { sj: 0, pg: 0 }, starter: other(old.starter || side), turn: other(old.starter || side), winner: "", line: [] })));
+  }
+
+  function wordColors(guess, word) {
+    const res = Array(5).fill("x"), left = {};
+    for (let i = 0; i < 5; i++) { if (guess[i] === word[i]) res[i] = "g"; else left[word[i]] = (left[word[i]] || 0) + 1; }
+    for (let i = 0; i < 5; i++) if (res[i] !== "g" && left[guess[i]]) { res[i] = "y"; left[guess[i]]--; }
+    return res;
+  }
+  function wordGrid(g) {
+    const grid = el("div", "wgrid");
+    for (let r = 0; r < 6; r++) {
+      const row = el("div", "wrow"), gs = g.guesses[r], col = gs ? wordColors(gs, g.word) : null;
+      for (let c = 0; c < 5; c++) row.appendChild(el("div", "wcell" + (col ? " " + col[c] : ""), gs ? gs[c] : ""));
+      grid.appendChild(row);
+    }
+    return grid;
+  }
+  let wordSetting = false;
+  function renderWord(box) {
+    const g = games.word, o = other(side), oN = nm(o);
+    const playing = g && g.status === "playing";
+    if (!playing || wordSetting) {
+      if (g && !wordSetting) {
+        const won = g.status === "won";
+        const guesser = other(g.setter);
+        box.append(el("div", "gstatus", won ? `${guesser === side ? "You" : nm(guesser)} guessed it in ${g.guesses.length}! 🎉` : `The word was ${g.word}`), scoreLine(g.score), wordGrid(g));
+      } else box.append(el("div", "gstatus", `Pick a secret word for ${oN}`), scoreLine(g && g.score));
+      if (!wordSetting) {
+        const b = el("button", "btn", `Set a word for ${oN}`); b.type = "button"; b.disabled = !db;
+        b.addEventListener("click", () => { wordSetting = true; renderGames(); });
+        const f = el("div", "gfoot"); f.appendChild(b); box.appendChild(f);
+        box.appendChild(el("p", "sub", `Pick any 5-letter word. ${oN} gets 6 guesses. Green = right spot, gold = in the word, grey = not in it.`));
+        return;
+      }
+      const f = el("form", ""); f.style.cssText = "display:flex;flex-direction:column;gap:8px";
+      const w = el("input", "wordin"); w.type = "text"; w.id = "wordSet"; w.maxLength = 5; w.placeholder = "SAYANG?"; w.autocomplete = "off"; w.setAttribute("autocapitalize", "characters");
+      const h = el("input", ""); h.type = "text"; h.id = "wordHint"; h.maxLength = 60; h.placeholder = "A hint (optional), e.g. our favourite food";
+      const row = el("div", "row"); row.style.justifyContent = "center";
+      const ok = el("button", "btn", "Send the word"); ok.type = "submit";
+      const cancel = el("button", "ghost", "Cancel"); cancel.type = "button"; cancel.addEventListener("click", () => { wordSetting = false; renderGames(); });
+      row.append(ok, cancel); f.append(w, h, row); box.appendChild(f);
+      f.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const word = w.value.trim().toUpperCase();
+        if (!/^[A-Z]{5}$/.test(word)) { toast("Use exactly 5 letters (A to Z)"); return; }
+        wordSetting = false;
+        saveGame("word", { setter: side, word, hint: h.value.trim().slice(0, 60), guesses: [], status: "playing", score: (g && g.score) || { sj: 0, pg: 0 }, turn: o }, "set you a Secret Word to guess 🔤");
+      });
+      setTimeout(() => w.focus(), 50);
       return;
     }
-    if (!their) {
-      const p = document.createElement("p"); p.className = "locked"; p.textContent = `Locked in. Waiting for ${oN} to play today's round…`;
-      box.appendChild(p); appendTotals(box); return;
+    if (g.setter === side) {
+      box.append(el("div", "gstatus wait", `${oN} is guessing your word: ${g.word}`), scoreLine(g.score));
+      if (g.hint) box.appendChild(el("div", "hint", "Your hint: " + g.hint));
+      box.appendChild(wordGrid(g));
+      box.appendChild(el("p", "sub", `${g.guesses.length} of 6 guesses used.`));
+      return;
     }
-    let mine5 = 0, theirs5 = 0;
-    items.forEach((pair, i) => {
-      const q = document.createElement("div"); q.className = "qz";
-      const t = document.createElement("div"); t.className = "qz-title"; t.textContent = `${pair[0]} or ${pair[1]}?`;
-      const r = document.createElement("div"); r.className = "res";
-      const iGot = my.guess[i] === their.me[i], theyGot = their.guess[i] === my.me[i];
-      if (iGot) mine5++; if (theyGot) theirs5++;
-      addRes(r, `${oN} picked ${pair[their.me[i]]}, you guessed ${pair[my.guess[i]]}`, iGot);
-      addRes(r, `You picked ${pair[my.me[i]]}, ${oN} guessed ${pair[their.guess[i]]}`, theyGot);
-      q.append(t, r); box.appendChild(q);
+    box.append(el("div", "gstatus", `Guess ${oN}'s word`), scoreLine(g.score));
+    if (g.hint) box.appendChild(el("div", "hint", "Hint: " + g.hint));
+    box.appendChild(wordGrid(g));
+    const f = el("form", "row"); f.style.justifyContent = "center";
+    const inp = el("input", "wordin"); inp.type = "text"; inp.id = "wordGuess"; inp.maxLength = 5; inp.placeholder = "GUESS"; inp.autocomplete = "off"; inp.setAttribute("autocapitalize", "characters"); inp.style.maxWidth = "180px";
+    const b = el("button", "btn", "Guess"); b.type = "submit"; b.disabled = !db;
+    f.append(inp, b); box.appendChild(f);
+    f.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const guess = inp.value.trim().toUpperCase();
+      if (!/^[A-Z]{5}$/.test(guess)) { toast("Guesses are 5 letters"); return; }
+      const cur = JSON.parse(JSON.stringify(games.word));
+      if (cur.status !== "playing") return;
+      cur.guesses.push(guess);
+      if (guess === cur.word) { cur.status = "won"; winGame(cur, GNAME.word); }
+      else if (cur.guesses.length >= 6) { cur.status = "lost"; cur.score = cur.score || { sj: 0, pg: 0 }; cur.score[cur.setter] = (cur.score[cur.setter] || 0) + 1; }
+      cur.turn = cur.status === "playing" ? side : cur.setter;
+      saveGame("word", cur, cur.status === "won" ? "guessed your Secret Word! 🎉" : cur.status === "lost" ? "ran out of guesses on your Secret Word" : null);
     });
-    const sc = document.createElement("div"); sc.className = "score";
-    sc.innerHTML = `<div><b>${mine5}/5</b><small>You know ${esc(oN)}</small></div><div><b>${theirs5}/5</b><small>${esc(oN)} knows you</small></div>`;
-    box.appendChild(sc); appendTotals(box);
-    awardQuiz(mine5);
   }
-  function addRes(r, text, ok) {
-    const a = document.createElement("span"); a.textContent = text;
-    const b = document.createElement("span"); b.className = "mark " + (ok ? "ok" : "no"); b.textContent = ok ? "✓" : "✗";
-    r.append(a, b);
+
+  const RPS = { r: ["✊", "Rock"], p: ["✋", "Paper"], s: ["✌️", "Scissors"] };
+  const beats = (a, b) => (a === "r" && b === "s") || (a === "p" && b === "r") || (a === "s" && b === "p");
+  function renderRPS(box) {
+    const o = other(side), oN = nm(o);
+    const me = games["rps_" + side] || { round: 1, picks: {} }, th = games["rps_" + o] || { round: 1, picks: {} };
+    let mw = 0, tw = 0;
+    for (const k of Object.keys(me.picks || {})) { const a = me.picks[k], b = (th.picks || {})[k]; if (a && b) { if (beats(a, b)) mw++; else if (beats(b, a)) tw++; } }
+    const score = { [side]: mw, [o]: tw };
+    const R = me.round || 1, mp = (me.picks || {})[R], tp = (th.picks || {})[R];
+    const save = (data, label) => saveGame("rps_" + side, data, label);
+    if (mp && tp) {
+      const res = beats(mp, tp) ? "You win this round! 🎉" : beats(tp, mp) ? `${oN} wins this round` : "Same pick! It's a tie";
+      box.append(el("div", "gstatus", res), scoreLine(score));
+      const rv = el("div", "reveal");
+      const a = el("div"); a.append(el("b", "", RPS[mp][0]), el("small", "", "You"));
+      const b = el("div"); b.append(el("b", "", RPS[tp][0]), el("small", "", oN));
+      rv.append(a, el("span", "vs", "vs"), b); box.appendChild(rv);
+      const nb = el("button", "btn", "Next round"); nb.type = "button"; nb.disabled = !db;
+      nb.addEventListener("click", () => save({ round: R + 1, picks: me.picks || {} }));
+      const f = el("div", "gfoot"); f.appendChild(nb); box.appendChild(f);
+      return;
+    }
+    if (mp) {
+      box.append(el("div", "gstatus wait", `You picked ${RPS[mp][0]}. Waiting for ${oN}…`), scoreLine(score));
+      box.appendChild(el("p", "sub", `${oN}'s pick stays hidden until you've both chosen. Round ${R}.`));
+      return;
+    }
+    box.append(el("div", "gstatus", `Round ${R}: make your move`), scoreLine(score));
+    const row = el("div", "rps");
+    for (const k of ["r", "p", "s"]) {
+      const b = el("button"); b.type = "button"; b.disabled = !db;
+      b.append(document.createTextNode(RPS[k][0]), el("small", "", RPS[k][1]));
+      b.addEventListener("click", () => {
+        const picks = { ...(me.picks || {}), [R]: k };
+        const keys = Object.keys(picks).map(Number).sort((x, y) => x - y);
+        while (keys.length > 300) delete picks[keys.shift()];
+        save({ round: R, picks }, tp ? "made their Rock Paper Scissors move. See who won!" : "made their Rock Paper Scissors move. Your turn! ✊");
+      });
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+    box.appendChild(el("p", "sub", tp ? `${oN} has already picked. Your move!` : `Pick in secret. ${oN} picks too, then you both see who won.`));
   }
-  function appendTotals(box) {
-    const o = other(side), them = people[o], me = mine || {};
-    const p = document.createElement("p"); p.className = "sub";
-    p.textContent = `All-time correct guesses: you ${me.quizPts || 0}, ${nm(o)} ${(them && them.quizPts) || 0}.`;
-    box.appendChild(p);
+
+  function renderGames() {
+    const box = $("game"); if (!box) return;
+    for (const b of document.querySelectorAll("#gameTabs .tab")) b.setAttribute("aria-selected", String(b.dataset.g === gameTab));
+    const focused = document.activeElement && ["wordSet", "wordHint", "wordGuess"].includes(document.activeElement.id) ? document.activeElement.id : null;
+    const keep = focused ? $(focused).value : null;
+    box.textContent = "";
+    if (!side) return;
+    if (gameTab === "ttt") renderTTT(box);
+    else if (gameTab === "word") renderWord(box);
+    else if (gameTab === "rps") renderRPS(box);
+    else renderC4(box);
+    if (focused && $(focused)) { $(focused).value = keep; $(focused).focus(); }
   }
-  function awardQuiz(score) {
-    const tk = todayKey();
-    if (!mine || !mineReady || mine.quizDay === tk) return;
-    mine.quizDay = tk; mine.quizPts = (mine.quizPts || 0) + score;
-    pushFeed({ k: "quiz", n: score }); renderFeed(); flushMine();
-  }
+
   let recentLive = false, liveTimer;
   function incoming() {
     travel(other(side)); hop(other(side));
@@ -1318,7 +1567,7 @@ body.monthsary {
     unsubs.push(db.doc("people/" + side).onSnapshot((snap) => {
       if (!snap.metadata.fromCache) { clearTimeout(loadTimer); hideBanner(); }
       if (!writing && !dirty && !pendingSparks) mine = snap.exists ? { ...blankMine(), ...JSON.parse(JSON.stringify(snap.data())) } : (mine || blankMine());
-      if (!snap.metadata.fromCache && !mineReady) { mineReady = true; setEnabled(); markSeen(); renderQuiz(); }
+      if (!snap.metadata.fromCache && !mineReady) { mineReady = true; setEnabled(); markSeen(); renderGames(); }
       renderCounts(); renderFeed(); renderPets(); renderMood();
     }, () => { clearTimeout(loadTimer); showBanner("Sync stopped. Reopen Sparks to reconnect."); }));
     unsubs.push(db.doc("people/" + other(side)).onSnapshot((snap) => {
@@ -1328,10 +1577,7 @@ body.monthsary {
     }, () => {}));
     const tk = todayKey();
     for (const s of SIDES) unsubs.push(db.doc(`answers/${tk}_${s}`).onSnapshot((snap) => { answers[s] = snap.exists ? snap.data() : null; if (!editing) renderQ(); }, () => {}));
-    for (const s of SIDES) unsubs.push(db.doc(`quiz/${tk}_${s}`).onSnapshot((snap) => {
-      quizDocs[s] = snap.exists ? snap.data() : null;
-      renderQuiz();
-    }, () => {}));
+    subscribeGames();
     subscribeLetters();
     unsubs.push(db.doc("live/" + other(side)).onSnapshot((snap) => { liveOther = snap.exists ? snap.data() : null; renderStatus(); tickHold(); }, () => {}));
   }
@@ -1383,7 +1629,9 @@ body.monthsary {
     else if (now - patAt < 30 * 60e3) { st = "happy"; mood = "Just got a pat!"; }
     else if (tummy < .35) { st = "hungry"; mood = "Hungry. Fish please?"; }
     else if (now - patAt > 12 * 3600e3) { st = "ok"; mood = "Wants a pat"; }
-    return { st, mood, tummy, acc: owner.acc || defaultAcc(s) };
+    const joy = patAt ? Math.max(0, Math.min(1, 1 - (now - patAt) / (24 * 3600e3))) : .4;
+    const care = carer.care || 0;
+    return { st, mood, tummy, joy, level: 1 + Math.floor(care / 10), lvProg: (care % 10) / 10, acc: owner.acc || defaultAcc(s) };
   }
   function accSVG(a) {
     if (a === "bow") return '<g transform="translate(86 30) rotate(18)"><path d="M0 0 L-15 -10 L-15 10Z" fill="#ff6f9e"/><path d="M0 0 L15 -10 L15 10Z" fill="#ff6f9e"/><circle r="4.5" fill="#e0447e"/></g>';
@@ -1416,31 +1664,69 @@ body.monthsary {
     return `<svg viewBox="0 0 120 140" role="img" aria-label="Penguin">${g}${zz}</svg>`;
   }
   const penSig = { sj: "", pg: "" };
+  function skyNow() { const h = klHour(); return h >= 7 && h < 17 ? "day" : h >= 17 && h < 20 ? "evening" : "night"; }
+  (function buildIsland() {
+    const st = $("islandStars");
+    for (let i = 0; i < 16; i++) { const e = document.createElement("i"); e.style.left = (4 + Math.random() * 92) + "%"; e.style.top = (4 + Math.random() * 38) + "%"; e.style.animationDelay = -Math.random() * 3 + "s"; st.appendChild(e); }
+    if (reduced) return;
+    const fl = $("flakes");
+    for (let i = 0; i < 14; i++) { const e = document.createElement("i"); e.style.left = Math.random() * 100 + "%"; e.style.animationDuration = 6 + Math.random() * 7 + "s"; e.style.animationDelay = -Math.random() * 10 + "s"; e.style.transform = `scale(${.5 + Math.random()})`; fl.appendChild(e); }
+  })();
   function renderPets() {
+    const sky = skyNow();
+    $("scene").dataset.sky = sky;
+    $("skyLabel").textContent = sky === "day" ? "Daytime on the island" : sky === "evening" ? "Sunset on the island" : "Night-time, shhh";
     for (const s of SIDES) {
       const p = penState(s);
       const sig = p.st + "|" + p.acc;
       if (sig !== penSig[s]) { penSig[s] = sig; $("peng-" + s).innerHTML = penguinSVG(p, s === "pg"); }
       $("tummy-" + s).style.width = Math.round(p.tummy * 100) + "%";
+      $("joy-" + s).style.width = Math.round(p.joy * 100) + "%";
+      $("love-" + s).style.width = Math.round(p.lvProg * 100) + "%";
+      $("lv-" + s).textContent = "Lv " + p.level;
       $("mood-" + s).textContent = p.mood;
       $("penname-" + s).textContent = nm(s);
+      $("pname-" + s).textContent = nm(s);
       $("pen-" + s).setAttribute("aria-label", side && s !== side ? `Pat ${nm(s)}'s penguin` : `${nm(s)}'s penguin`);
     }
     if (side) {
       const o = nm(other(side));
-      $("petFeedSub").textContent = `to ${o}'s penguin`;
+      $("petFeedSub").textContent = `${o}'s penguin`;
       $("petPatSub").textContent = `${o}'s penguin`;
+      $("petSnowSub").textContent = `at ${o}'s!`;
       const acc = (mine && mine.acc) || defaultAcc(side);
       $("petDressSub").textContent = "wearing: " + (ACCS.find((a) => a[0] === acc) || ACCS[0])[1];
-      $("petHint").textContent = `You look after ${o}'s penguin and ${o} looks after yours. Tap ${o}'s penguin to give it a pat.`;
+      $("petHint").textContent = `You look after ${o}'s penguin and ${o} looks after yours. Every feed, pat or snowball raises its love level.`;
     }
     const ok = !!(db && side && mineReady);
-    for (const id of ["petFeed", "petPat", "petDress"]) $(id).disabled = !ok;
+    for (const id of ["petFeed", "petPat", "petSnow", "petDress"]) $(id).disabled = !ok;
   }
   function hop(s) {
     const el = $("peng-" + s); if (!el) return;
     el.classList.remove("hop"); void el.offsetWidth; el.classList.add("hop");
     setTimeout(() => el.classList.remove("hop"), 600);
+  }
+  function bonk(s) {
+    const el = $("peng-" + s); if (!el) return;
+    el.classList.remove("bonk"); void el.offsetWidth; el.classList.add("bonk");
+    setTimeout(() => el.classList.remove("bonk"), 650);
+  }
+  // A snowball arcing from one penguin to the other.
+  function snowball(from, to, done) {
+    const [x0, y0] = penPoint(from), [x1, y1] = penPoint(to);
+    if (reduced) { burstSnow(x1, y1); done && done(); return; }
+    const t0 = performance.now(), dur = 650;
+    (function step(now) {
+      const k = Math.min(1, (now - t0) / dur);
+      const x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k - Math.sin(k * Math.PI) * 90;
+      parts.push({ x, y, vx: 0, vy: 0, life: .35, c: "#ffffff", s: 7, ring: true });
+      if (!fxRaf) fxRaf = requestAnimationFrame(stepFx);
+      if (k < 1) requestAnimationFrame(step); else { burstSnow(x1, y1); done && done(); }
+    })(t0);
+  }
+  function burstSnow(x, y) {
+    for (let i = 0; i < 22; i++) { const a = Math.random() * 6.283, v = 1 + Math.random() * 4; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.5, life: .8, c: Math.random() < .5 ? "#ffffff" : "#d6ecfb", s: 1.5 + Math.random() * 2.5, ring: true }); }
+    if (!fxRaf) fxRaf = requestAnimationFrame(stepFx);
   }
   function penPoint(s) { const r = $("peng-" + s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * .3]; }
   function petAction(kind) {
@@ -1448,6 +1734,7 @@ body.monthsary {
     const o = other(side), now = Date.now();
     if (kind === "fish") mine.fishAt = now;
     if (kind === "pat") mine.patAt = now;
+    if (kind === "fish" || kind === "pat" || kind === "snow") mine.care = (mine.care || 0) + 1;
     if (kind === "dress") {
       const cur = mine.acc || defaultAcc(side);
       const i = ACCS.findIndex((a) => a[0] === cur);
@@ -1458,6 +1745,7 @@ body.monthsary {
     else pushFeed(kind === "dress" ? { k: "dress", text: mine.acc } : { k: kind });
     renderPets(); renderFeed(); flushMine();
     if (kind === "dress") { hop(side); const [x, y] = penPoint(side); burst(x, y, 16, true); return; }
+    if (kind === "snow") { hop(side); snowball(side, o, () => bonk(o)); return; }
     hop(o);
     const [x, y] = penPoint(o);
     if (kind === "fish") fishRain(x, y); else burst(x, y, 24, true);
@@ -1465,6 +1753,7 @@ body.monthsary {
   $("petFeed").addEventListener("click", () => petAction("fish"));
   $("petPat").addEventListener("click", () => petAction("pat"));
   $("petDress").addEventListener("click", () => petAction("dress"));
+  $("petSnow").addEventListener("click", () => petAction("snow"));
   for (const s of SIDES) $("pen-" + s).addEventListener("click", () => {
     if (!side) return;
     if (s === side) { hop(s); const [x, y] = penPoint(s); burst(x, y, 8, true); }
@@ -1523,7 +1812,7 @@ body.monthsary {
       ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c;
       if (p.txt) { ctx.font = "22px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText(p.txt, p.x, p.y); }
       else if (p.heart) heart(p.x, p.y, p.s * 3);
-      else { ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.283); ctx.fill(); }
+      else { ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.283); ctx.fill(); if (p.ring) { ctx.strokeStyle = "rgba(120,170,210,.7)"; ctx.lineWidth = 1; ctx.stroke(); } }
     }
     ctx.globalAlpha = 1;
     fxRaf = parts.length ? requestAnimationFrame(stepFx) : 0;

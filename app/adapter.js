@@ -338,6 +338,9 @@
       entry.k === "answer" ? "answered today's question. Your turn!" :
       entry.k === "quiz" ? "finished today's quiz. Your turn!" :
       entry.k === "meet" ? "set the date for your next meet-up 💗" :
+      entry.k === "game" ? String(entry.text || "played a game with you 🎮").slice(0, 120) :
+      entry.k === "win" ? `won a game of ${String(entry.text || "").slice(0, 40)} 🏆` :
+      entry.k === "snow" ? "threw a snowball at your penguin ❄️" :
       entry.k === "mood" ? `is feeling ${String(entry.text || "").slice(0, 30)} today` :
       entry.k === "letter" ? "sealed a monthsary letter for you 💌" :
       entry.k === "bucket" ? `added to your bucket list: “${String(entry.text || "").slice(0, 80)}”` :
