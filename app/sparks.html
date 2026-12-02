@@ -389,6 +389,8 @@ body.monthsary {
 .sendbtn { flex: none; width: 46px; height: 46px; border-radius: 50%; border: none; background: var(--pink); color: #fff; font-size: 1.25rem; padding: 0; box-shadow: 0 3px 0 var(--pink-deep); }
 .sendbtn:disabled { opacity: .5; }
 body.chat-open { overflow: hidden; }
+body.chat-open main, body.chat-open #petals, body.chat-open #stars { display: none !important; }
+html.chat-open, body.chat-open { height: 100%; overscroll-behavior: none; }
 body.chat-open .toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; }
 
@@ -1932,9 +1934,11 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     if (open) { renderTray(); $("chatInput").blur(); }
     renderChat(true);
   });
+  let chatScrollY = 0;
   function openChat() {
     if (!side) return;
-    chatOpen = true; $("chat").hidden = false; document.body.classList.add("chat-open");
+    chatScrollY = window.scrollY;
+    chatOpen = true; $("chat").hidden = false; document.body.classList.add("chat-open"); document.documentElement.classList.add("chat-open");
     $("chatAvatar").innerHTML = penguinSVG({ st: "happy", acc: ((docOf(other(side)) || {}).acc) || defaultAcc(other(side)) }, other(side) === "pg");
     $("chatSend").disabled = !db;
     renderChat(true); renderChatBadge(); markRead();
@@ -1942,7 +1946,8 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
   }
   function closeChat(fromHistory) {
     if (!chatOpen) return;
-    chatOpen = false; $("chat").hidden = true; document.body.classList.remove("chat-open");
+    chatOpen = false; $("chat").hidden = true; document.body.classList.remove("chat-open"); document.documentElement.classList.remove("chat-open");
+    requestAnimationFrame(() => window.scrollTo(0, chatScrollY));
     $("tray").hidden = true; $("trayToggle").setAttribute("aria-expanded", "false"); reactFor = null;
     setTyping(false); renderChatBadge();
     if (!fromHistory) try { if (history.state && history.state.chat) history.back(); } catch {}
