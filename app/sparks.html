@@ -669,7 +669,10 @@ body.monthsary {
     return { days, months, isDay, next, prev: dayNum(prev) > dayNum(since) ? prev : null, nextMonths, untilNext: dayNum(next) - dayNum(todayKey()) };
   }
   const monthsLabel = (n) => n % 12 === 0 ? `${n / 12} year${n === 12 ? "" : "s"}` : `${n} month${n === 1 ? "" : "s"}`;
-  const preview = () => location.hash === "#monthsary";
+  // Preview the 14th look early: open with #monthsary, or tap the "days together" line 5 times (tap 5 more to turn off).
+  let previewOn = false;
+  try { previewOn = sessionStorage.getItem("sparks.preview") === "1"; } catch {}
+  const preview = () => previewOn || location.hash === "#monthsary";
 
   const blankMine = () => ({ sparks: 0, day: todayKey(), today: 0, lastSparkAt: 0, holds: 0, feed: [] });
 
@@ -1030,6 +1033,16 @@ body.monthsary {
     }
     document.body.appendChild(box);
   }
+  let previewTaps = 0, previewTimer;
+  $("together").addEventListener("click", () => {
+    previewTaps++; clearTimeout(previewTimer); previewTimer = setTimeout(() => (previewTaps = 0), 2000);
+    if (previewTaps < 5) return;
+    previewTaps = 0; previewOn = !previewOn;
+    try { sessionStorage.setItem("sparks.preview", previewOn ? "1" : "0"); } catch {}
+    celebratedToday = false;
+    $("qText").textContent = todaysQuestion(); renderTogether();
+    toast(previewOn ? "Monthsary preview on 💗" : "Preview off");
+  });
   $("annivLetters").addEventListener("click", () => $("lettersCard").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }));
 
   // ---------- mood ----------
