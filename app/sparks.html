@@ -381,6 +381,9 @@ body.monthsary {
 .tray-grid .stk { width: 56px; height: 64px; }
 .tray-grid .stk .emo { font-size: 1.1rem; }
 .tray-grid .big { font-size: 1.8rem; line-height: 1.1; }
+.chat.kb { padding-top: 0; }
+.chat.kb .composer { padding-bottom: 8px; }
+.chat.kb .chat-avatar { display: none; }
 .composer { display: flex; gap: 8px; align-items: center; background: var(--card); border-top: 2px solid var(--line);
   padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
 .composer input { flex: 1; min-width: 0; border-radius: 99px !important; }
@@ -458,6 +461,17 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
 .health span { background: rgba(0,0,0,.35); border-radius: 99px; padding: 4px 10px; font-size: .78rem; font-weight: 800; }
 .health span.ok { background: rgba(60,194,122,.85); }
 .health span.bad { background: rgba(229,56,79,.9); }
+.callmin { position: absolute; z-index: 4; top: calc(14px + env(safe-area-inset-top, 0px)); left: max(14px, env(safe-area-inset-left, 0px)); border: none; border-radius: 99px; background: rgba(255,255,255,.2); color: #fff; font-weight: 900; font-size: .95rem; padding: 8px 14px; backdrop-filter: blur(6px); }
+.callpill { position: fixed; z-index: 66; top: calc(8px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px;
+  background: #3cc27a; color: #fff; border-radius: 99px; padding: 5px; box-shadow: 0 8px 20px rgba(0,0,0,.25); max-width: calc(100% - 24px); }
+.pill-main { border: none; background: none; color: #fff; font-weight: 900; font-size: .9rem; display: flex; align-items: center; gap: 8px; padding: 4px 10px; min-width: 0; font-variant-numeric: tabular-nums; }
+.pill-main span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pill-dot { width: 9px; height: 9px; border-radius: 50%; background: #fff; animation: twinkle 1.4s ease-in-out infinite; flex: none; }
+.pill-btn { width: 36px; height: 36px; border-radius: 50%; border: none; background: rgba(255,255,255,.25); color: #fff; font-size: 1rem; padding: 0; flex: none; }
+.pill-btn.muted { background: #e5384f; }
+.pill-btn.end { background: #e5384f; transform: rotate(135deg); }
+body.call-min .chat { padding-top: calc(54px + env(safe-area-inset-top, 0px)); }
+body.call-min main { padding-top: 60px; }
 .call-avatar { width: 150px; height: 170px; animation: bob 2.6s ease-in-out infinite; }
 .call-avatar svg { width: 100%; height: 100%; }
 .callui.ringing .call-avatar { animation: hop 1s ease-in-out infinite; }
@@ -745,6 +759,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
   <video id="remoteVideo" playsinline autoplay muted hidden></video>
   <audio id="remoteAudio" autoplay playsinline></audio>
   <video id="localVideo" playsinline autoplay muted hidden></video>
+  <button class="callmin" type="button" id="callMin" aria-label="Back to Sparks (keep the call going)">‹ Back</button>
   <div class="call-top">
     <div class="call-avatar" id="callAvatar" aria-hidden="true"></div>
     <b id="callName">Sayang</b>
@@ -773,6 +788,12 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     <p class="sub">Everything you've sent each other lately: sparks, notes, penguin care, games and more.</p>
     <ul class="feed" id="feed"></ul>
   </div>
+</div>
+
+<div class="callpill" id="callPill" hidden>
+  <button type="button" class="pill-main" id="pillOpen" aria-label="Return to the call"><span class="pill-dot" aria-hidden="true"></span><span id="pillText">On a call</span></button>
+  <button type="button" class="pill-btn" id="pillMute" aria-label="Mute">🎙️</button>
+  <button type="button" class="pill-btn end" id="pillEnd" aria-label="End call">📞</button>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2262,17 +2283,34 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     renderChat(true);
   });
   let chatScrollY = 0;
+  // iPhone's keyboard covers fixed layouts instead of shrinking them; size the chat to the visible area.
+  function fitChat() {
+    const c = $("chat"), vv = window.visualViewport;
+    if (!chatOpen || !vv) return;
+    const kb = window.innerHeight - vv.height > 120;
+    c.style.top = vv.offsetTop + "px";
+    c.style.height = vv.height + "px";
+    c.style.bottom = "auto";
+    c.classList.toggle("kb", kb);
+    const list = $("chatList");
+    if (kb) list.scrollTop = list.scrollHeight;
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", fitChat);
+    window.visualViewport.addEventListener("scroll", fitChat);
+  }
   function openChat() {
     if (!side) return;
     chatScrollY = window.scrollY;
     chatOpen = true; $("chat").hidden = false; document.body.classList.add("chat-open"); document.documentElement.classList.add("chat-open");
     $("chatAvatar").innerHTML = penguinSVG({ st: "happy", acc: ((docOf(other(side)) || {}).acc) || defaultAcc(other(side)) }, other(side) === "pg");
     $("chatSend").disabled = !db;
-    renderChat(true); renderChatBadge(); markRead();
+    renderChat(true); renderChatBadge(); markRead(); fitChat();
     try { history.pushState({ chat: 1 }, ""); } catch {}
   }
   function closeChat(fromHistory) {
     if (!chatOpen) return;
+    $("chat").style.top = ""; $("chat").style.height = ""; $("chat").style.bottom = ""; $("chat").classList.remove("kb");
     chatOpen = false; $("chat").hidden = true; document.body.classList.remove("chat-open"); document.documentElement.classList.remove("chat-open");
     requestAnimationFrame(() => window.scrollTo(0, chatScrollY));
     $("tray").hidden = true; $("trayToggle").setAttribute("aria-expanded", "false"); reactFor = null;
@@ -2285,10 +2323,15 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
   addEventListener("popstate", () => closeChat(true));
   $("composer").addEventListener("submit", (e) => {
     e.preventDefault();
-    const v = $("chatInput").value.trim(); if (!v) return;
-    $("chatInput").value = ""; setTyping(false);
+    const inp = $("chatInput");
+    const v = inp.value.trim();
+    inp.focus();                                   // keep the keyboard up (must happen inside the tap)
+    if (!v) return;
+    inp.value = ""; setTyping(false);
     sendMsg({ k: "text", text: v.slice(0, 500) }, v.slice(0, 120));
   });
+  // Tapping Send shouldn't steal focus from the message box (that's what closed the keyboard).
+  for (const ev of ["mousedown", "pointerdown"]) $("chatSend").addEventListener(ev, (e) => { if (document.activeElement === $("chatInput")) e.preventDefault(); });
   let typingTimer, typingNow = false;
   function setTyping(v) {
     if (typingNow === v) return; typingNow = v;
@@ -2428,7 +2471,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
         call.connected = true; call.startedAt = Date.now();
         stopRing(); startHealth();
         $("callUI").classList.remove("ringing");
-        clearInterval(callTick); callTick = setInterval(() => { if (call) $("callState").textContent = fmtDur((Date.now() - call.startedAt) / 1000); }, 1000);
+        clearInterval(callTick); callTick = setInterval(() => { if (call) { const t = fmtDur((Date.now() - call.startedAt) / 1000); $("callState").textContent = t; $("pillText").textContent = `${nm(other(side))} · ${t}`; } }, 1000);
         $("callState").textContent = "0:00";
         attachRemote();
         if (navigator.vibrate) try { navigator.vibrate(40); } catch {}
@@ -2543,6 +2586,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     unlockAudio();
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     call = { id, role: "caller", video, connected: false };
+    $("callMin").hidden = false;
     showCallUI("Getting ready…"); setVideoUI();
     try { call.local = await getMedia(video); }
     catch { toast(video ? "Allow the camera and microphone for Sparks to call." : "Allow the microphone for Sparks to call."); cleanupCall(); return; }
@@ -2566,7 +2610,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     if (!d || d.status !== "ringing" || d.to !== side) return;
     unlockAudio();
     stopRing();
-    $("callIncoming").hidden = true; $("callBtns").hidden = false;
+    $("callIncoming").hidden = true; $("callBtns").hidden = false; $("callMin").hidden = false;
     call = { id: d.id, role: "callee", video: !!d.video, connected: false };
     showCallUI("Connecting…");
     try { call.local = await getMedia(call.video); }
@@ -2608,7 +2652,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
       }
     }
     $("remoteAudio").srcObject = null; $("remoteVideo").srcObject = null; $("localVideo").srcObject = null; $("callHear").hidden = true;
-    $("callUI").hidden = true; $("callIncoming").hidden = true; $("callBtns").hidden = false;
+    $("callUI").hidden = true; $("callPill").hidden = true; document.body.classList.remove("call-min"); $("callIncoming").hidden = true; $("callBtns").hidden = false;
     setMuted(false); stopRing(); stopHealth(); $("callMicRestart").hidden = true; $("callCamLbl").textContent = "Camera";
     $("callCam").setAttribute("aria-pressed", "false"); $("callSpeaker").setAttribute("aria-pressed", "false");
     if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
@@ -2620,7 +2664,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     if (d.status === "ringing" && d.to === side && fresh && !call) {
       showCallUI(d.video ? "Video call… 🎥" : "Voice call… 📞");
       $("callUI").classList.add("ringing");
-      $("callIncoming").hidden = false; $("callBtns").hidden = true;
+      $("callIncoming").hidden = false; $("callBtns").hidden = true; $("callMin").hidden = true;
       $("localVideo").hidden = true; $("remoteVideo").hidden = true;
       if (!ringTimer) startRing("in");
       if (navigator.vibrate) try { navigator.vibrate([400, 200, 400, 200, 400]); } catch {}
@@ -2642,6 +2686,23 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     }
   }
   $("callHear").addEventListener("click", hearTap);
+  function minimizeCall() {
+    if (!call) return;
+    $("callUI").hidden = true;
+    $("pillText").textContent = call.connected ? `${nm(other(side))} · ${$("callState").textContent}` : `Calling ${nm(other(side))}…`;
+    $("callPill").hidden = false; document.body.classList.add("call-min");
+    fitChat();
+  }
+  function expandCall() {
+    if (!call) return;
+    $("callPill").hidden = true; document.body.classList.remove("call-min");
+    $("callUI").hidden = false; setVideoUI();
+    if (call.video && call.local) { $("localVideo").play().catch(() => {}); $("remoteVideo").play().catch(() => {}); }
+  }
+  $("callMin").addEventListener("click", minimizeCall);
+  $("pillOpen").addEventListener("click", expandCall);
+  $("pillMute").addEventListener("click", () => { if (call && call.local) setMuted(!call.muted); });
+  $("pillEnd").addEventListener("click", () => hangUp("ended"));
   $("callMicRestart").addEventListener("click", restartMic);
   $("callVoiceBtn").addEventListener("click", () => startCall(false));
   $("callVideoBtn").addEventListener("click", () => startCall(true));
@@ -2656,6 +2717,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     $("callMute").textContent = on ? "🔇" : "🎙️";
     $("callMute").setAttribute("aria-label", on ? "Unmute your microphone" : "Mute your microphone");
     $("callMuteLbl").textContent = on ? "Unmute" : "Mute";
+    $("pillMute").textContent = on ? "🔇" : "🎙️"; $("pillMute").classList.toggle("muted", on); $("pillMute").setAttribute("aria-label", on ? "Unmute" : "Mute");
     $("callMutedBanner").hidden = !on;
   }
   $("callMute").addEventListener("click", () => { if (call && call.local) setMuted(!call.muted); });
