@@ -338,6 +338,10 @@
       entry.k === "answer" ? "answered today's question. Your turn!" :
       entry.k === "quiz" ? "finished today's quiz. Your turn!" :
       entry.k === "meet" ? "set the date for your next meet-up 💗" :
+      entry.k === "mood" ? `is feeling ${String(entry.text || "").slice(0, 30)} today` :
+      entry.k === "letter" ? "sealed a monthsary letter for you 💌" :
+      entry.k === "bucket" ? `added to your bucket list: “${String(entry.text || "").slice(0, 80)}”` :
+      entry.k === "bucketdone" ? `ticked off: “${String(entry.text || "").slice(0, 80)}” 🎉` :
       "is thinking of you";
     const other = names[me.side === "sj" ? "pg" : "sj"] || (me.side === "sj" ? "Sayang" : "Baby");
     sb.functions.invoke("notify", { body: { title: from, body } }).then(async ({ data, error }) => {
