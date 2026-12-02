@@ -382,14 +382,14 @@ body.monthsary {
 .tray-grid .stk .emo { font-size: 1.1rem; }
 .tray-grid .big { font-size: 1.8rem; line-height: 1.1; }
 .chat.kb { padding-top: 0; }
-.chat.kb .composer { padding-bottom: 8px; }
+.chat.kb .composer, .composer:focus-within { padding-bottom: 6px; }
 .chat.kb .chat-avatar { display: none; }
-.composer { display: flex; gap: 8px; align-items: center; background: var(--card); border-top: 2px solid var(--line);
-  padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
-.composer input { flex: 1; min-width: 0; border-radius: 99px !important; }
-.plus { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: var(--well); font-size: 1.5rem; font-weight: 900; color: var(--pink-deep); padding: 0; line-height: 1; transition: transform .2s; }
+.composer { display: flex; gap: 6px; align-items: center; background: var(--card); border-top: 2px solid var(--line);
+  padding-top: 6px; padding-bottom: max(6px, calc(env(safe-area-inset-bottom, 0px) - 16px)); padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
+.composer input { flex: 1; min-width: 0; border-radius: 99px !important; padding: 8px 14px !important; height: 40px; }
+.plus { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--line); background: var(--well); font-size: 1.25rem; font-weight: 900; color: var(--pink-deep); padding: 0; line-height: 1; transition: transform .2s; }
 .plus[aria-expanded="true"] { transform: rotate(45deg); }
-.sendbtn { flex: none; width: 46px; height: 46px; border-radius: 50%; border: none; background: var(--pink); color: #fff; font-size: 1.25rem; padding: 0; box-shadow: 0 3px 0 var(--pink-deep); }
+.sendbtn { flex: none; width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--pink); color: #fff; font-size: 1.25rem; padding: 0; box-shadow: 0 3px 0 var(--pink-deep); }
 .sendbtn:disabled { opacity: .5; }
 body.chat-open { overflow: hidden; }
 body.chat-open main, body.chat-open #petals, body.chat-open #stars { display: none !important; }
