@@ -415,6 +415,17 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
 .leaflet-control-attribution { font-size: 9px !important; }
 .lmap .leaflet-tile-pane { filter: saturate(.75) brightness(1.04) sepia(.08) hue-rotate(-12deg); }
 
+/* History panel + map in chat */
+.hist { max-height: 86vh; max-height: 86dvh; overflow-y: auto; }
+.hist-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.chat-map { background: var(--card); border-bottom: 2px solid var(--line); display: flex; flex-direction: column; gap: 8px;
+  padding-block: 10px; padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
+.chat-map .lmap { height: 34vh; max-height: 300px; min-height: 180px; }
+.chat-map-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.chat-map-bar span { font-family: var(--display); font-weight: 600; color: var(--pink-deep); min-width: 0; }
+.chat-map-bar .btn { padding: 8px 14px; font-size: .85rem; }
+#chatMapBtn[aria-expanded="true"] { background: var(--pink); color: #fff; }
+
 @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
 </style>
 
@@ -442,24 +453,6 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     </div>
     <p class="status" id="status">Opening your little corner…</p>
     <p class="together" id="together"></p>
-  </section>
-
-  <section class="card" aria-labelledby="hLoc" id="locCard">
-    <h2 id="hLoc">Where we are</h2>
-    <div class="lmap" id="lmap"><div class="lmap-empty" id="lmapEmpty"><span><b>📍</b>Turn on location sharing to see each other on the map.</span></div></div>
-    <p class="locdist" id="locDist" hidden></p>
-    <div class="locstat">
-      <div><b id="locMeName">You</b><small id="locMe">Not sharing</small></div>
-      <div><b id="locThemName">Sayang</b><small id="locThem">Not sharing</small></div>
-    </div>
-    <div class="locctl">
-      <button class="btn" type="button" id="locToggle">Share my location</button>
-      <div class="seg" role="group" aria-label="How exact">
-        <button type="button" id="locExact" aria-pressed="true">Exact</button>
-        <button type="button" id="locApprox" aria-pressed="false">About 1 km</button>
-      </div>
-    </div>
-    <p class="sub" id="locHint">Only the two of you can see this. Your spot updates while Sparks is open; phones don't let web apps track in the background.</p>
   </section>
 
   <section class="anniv" id="anniv" hidden aria-labelledby="annivTitle">
@@ -620,9 +613,22 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     </form>
   </section>
 
-  <section class="card" aria-labelledby="hFeed">
-    <h2 id="hFeed">Recently</h2>
-    <ul class="feed" id="feed"></ul>
+  <section class="card" aria-labelledby="hLoc" id="locCard">
+    <h2 id="hLoc">Where we are</h2>
+    <div class="lmap" id="lmap"><div class="lmap-empty" id="lmapEmpty"><span><b>📍</b>Turn on location sharing to see each other on the map.</span></div></div>
+    <p class="locdist" id="locDist" hidden></p>
+    <div class="locstat">
+      <div><b id="locMeName">You</b><small id="locMe">Not sharing</small></div>
+      <div><b id="locThemName">Sayang</b><small id="locThem">Not sharing</small></div>
+    </div>
+    <div class="locctl">
+      <button class="btn" type="button" id="locToggle">Share my location</button>
+      <div class="seg" role="group" aria-label="How exact">
+        <button type="button" id="locExact" aria-pressed="true">Exact</button>
+        <button type="button" id="locApprox" aria-pressed="false">About 1 km</button>
+      </div>
+    </div>
+    <p class="sub" id="locHint">Only the two of you can see this. Your spot updates while Sparks is open; phones don't let web apps track in the background.</p>
   </section>
 
   <p class="foot">Made for two. Subang Jaya ⇄ Pasir Gudang.</p>
@@ -647,6 +653,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     <label>Together since<input type="date" id="setSince"></label>
     <div class="row">
       <button class="btn" type="submit">Save</button>
+      <button class="ghost" type="button" id="openHistory">History</button>
       <button class="ghost" type="button" id="switchSide">Switch phone owner</button>
       <button class="ghost" type="button" id="closeSettings">Close</button>
     </div>
@@ -660,6 +667,11 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     <button class="chat-back" type="button" id="chatClose" aria-label="Back">‹</button>
     <div class="chat-avatar" id="chatAvatar" aria-hidden="true"></div>
     <div class="chat-who"><b id="chatName">Sayang</b><small id="chatStatus">Our little chat</small></div>
+    <button class="chat-back" type="button" id="chatMapBtn" aria-label="Show the map" aria-expanded="false">📍</button>
+  </div>
+  <div class="chat-map" id="chatMap" hidden>
+    <div id="chatMapSlot"></div>
+    <div class="chat-map-bar"><span id="chatLocDist">Turn on sharing to see each other</span><button class="btn" type="button" id="chatLocToggle">Share my location</button></div>
   </div>
   <div class="chat-list" id="chatList" aria-live="polite"></div>
   <div class="tray" id="tray" hidden>
@@ -675,6 +687,14 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     <input type="text" id="chatInput" maxlength="500" placeholder="Message…" autocomplete="off" enterkeyhint="send">
     <button class="sendbtn" type="submit" id="chatSend" aria-label="Send">➤</button>
   </form>
+</div>
+
+<div class="overlay" id="historyPanel" hidden>
+  <div class="card hist" role="dialog" aria-modal="true" aria-labelledby="hFeed">
+    <div class="hist-head"><h2 id="hFeed">History</h2><button class="ghost" type="button" id="closeHistory">Close</button></div>
+    <p class="sub">Everything you've sent each other lately: sparks, notes, penguin care, games and more.</p>
+    <ul class="feed" id="feed"></ul>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -952,7 +972,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
         it.k === "pat" ? (it.s === side ? `patted ${nm(other(side))}'s penguin` : "patted your penguin") :
         it.k === "snow" ? (it.s === side ? `threw a snowball at ${nm(other(side))}'s penguin ❄️` : "threw a snowball at your penguin ❄️") :
         it.k === "win" ? `won a game of ${it.text} 🏆` :
-        it.k === "loc" ? "started sharing their location 📍" :
+        it.k === "loc" ? (it.s === side ? "started sharing your location 📍" : "started sharing their location 📍") :
         it.k === "dress" ? `dressed their penguin up (${it.text === "none" ? "no outfit" : it.text})` :
         `“${it.text}”`));
       const tm = document.createElement("time"); tm.textContent = ago(it.t);
@@ -1191,6 +1211,9 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
   for (const b of document.querySelectorAll("#setup [data-side]")) b.addEventListener("click", () => chooseSide(b.dataset.side));
   $("openSettings").addEventListener("click", () => { $("setSj").value = nm("sj"); $("setPg").value = nm("pg"); $("setSince").value = since; $("settings").hidden = false; });
   $("closeSettings").addEventListener("click", () => ($("settings").hidden = true));
+  $("openHistory").addEventListener("click", () => { $("settings").hidden = true; renderFeed(); $("historyPanel").hidden = false; });
+  $("closeHistory").addEventListener("click", () => ($("historyPanel").hidden = true));
+  $("historyPanel").addEventListener("click", (e) => { if (e.target === $("historyPanel")) $("historyPanel").hidden = true; });
   $("switchSide").addEventListener("click", () => { $("settings").hidden = true; $("setup").hidden = false; });
   $("settingsForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -1739,6 +1762,8 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     $("locThemName").textContent = nm(o);
     $("locToggle").textContent = locWatch !== null ? "Stop sharing" : "Share my location";
     $("locToggle").disabled = !db;
+    $("chatLocToggle").textContent = locWatch !== null ? "Stop sharing" : "Share my location";
+    $("chatLocToggle").disabled = !db;
     $("locExact").setAttribute("aria-pressed", String(locPrecise)); $("locApprox").setAttribute("aria-pressed", String(!locPrecise));
     $("locMe").textContent = locWatch === null ? "Not sharing" : meOn ? `Sharing ${me2.precise ? "exact" : "approximate"} · updated ${ago(me2.at)}` : "Finding you…";
     $("locThem").textContent = thOn ? `Sharing ${th.precise ? "exact" : "approximate"} · updated ${ago(th.at)}` : th && th.at && !th.sharing ? `Stopped sharing ${ago(th.at)}` : "Not sharing";
@@ -1750,7 +1775,11 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
       $("locDist").hidden = false;
       $("locDist").textContent = km < .2 ? "You're together! 💗" : `${fmtKm(km)} apart right now`;
       document.querySelector(".wire .km").textContent = `${fmtKm(km)} apart`;
-    } else { $("locDist").hidden = true; document.querySelector(".wire .km").textContent = "312 km apart"; }
+      $("chatLocDist").textContent = $("locDist").textContent;
+    } else {
+      $("locDist").hidden = true; document.querySelector(".wire .km").textContent = "312 km apart";
+      $("chatLocDist").textContent = thOn ? `${nm(o)} is sharing · updated ${ago(th.at)}` : meOn ? `${nm(o)} isn't sharing yet` : "Turn on sharing to see each other";
+    }
     if (!pts.length) { for (const k of Object.keys(lmarkers)) { lmarkers[k].remove(); delete lmarkers[k]; } return; }
     let map;
     try { map = await ensureMap(); } catch { $("lmapEmpty").hidden = false; $("lmapEmpty").textContent = "The map couldn't load. Check your connection."; return; }
@@ -1807,6 +1836,24 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     if (!silent) toast("Stopped sharing your location");
   }
   $("locToggle").addEventListener("click", () => (locWatch !== null ? stopSharing() : startSharing()));
+  $("chatLocToggle").addEventListener("click", () => (locWatch !== null ? stopSharing() : startSharing()));
+  // One map, moved between the page card and the chat panel (only one of them is ever on screen).
+  function placeMap(inChat) {
+    const m = $("lmap");
+    if (inChat) $("chatMapSlot").appendChild(m);
+    else $("locCard").insertBefore(m, $("locDist"));
+    locFitted = false;
+    renderLoc();
+    if (lmap) setTimeout(() => lmap.invalidateSize(), 60);
+  }
+  function toggleChatMap(force) {
+    const open = typeof force === "boolean" ? force : $("chatMap").hidden;
+    $("chatMap").hidden = !open;
+    $("chatMapBtn").setAttribute("aria-expanded", String(open));
+    $("chatMapBtn").setAttribute("aria-label", open ? "Hide the map" : "Show the map");
+    placeMap(open);
+  }
+  $("chatMapBtn").addEventListener("click", () => toggleChatMap());
   function setPrecise(v) {
     locPrecise = v; ls.set("sparks.locPrecise", v ? "1" : "0");
     if (locWatch !== null) { stopWatch(); locLastWrite = null; startWatch(); }
@@ -2126,6 +2173,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     chatOpen = false; $("chat").hidden = true; document.body.classList.remove("chat-open"); document.documentElement.classList.remove("chat-open");
     requestAnimationFrame(() => window.scrollTo(0, chatScrollY));
     $("tray").hidden = true; $("trayToggle").setAttribute("aria-expanded", "false"); reactFor = null;
+    if (!$("chatMap").hidden) toggleChatMap(false);
     setTyping(false); renderChatBadge();
     if (!fromHistory) try { if (history.state && history.state.chat) history.back(); } catch {}
   }
