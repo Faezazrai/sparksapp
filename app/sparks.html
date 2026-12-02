@@ -317,6 +317,81 @@ body.monthsary {
 .petals i:nth-child(4n) { background: #fff; }
 @keyframes fall { to { transform: translate(60px, 110vh) rotate(540deg); } }
 
+/* Chat */
+.chat-fab { position: fixed; z-index: 30; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  width: 62px; height: 62px; border-radius: 50%; border: 3px solid #fff; background: var(--pink); color: #fff; font-size: 1.7rem;
+  box-shadow: 0 8px 20px rgba(224,68,126,.4); display: grid; place-items: center; padding: 0; }
+.chat-fab .badge { position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--butter); color: #6b3a00; font-weight: 900; font-size: .75rem; display: grid; place-items: center; border: 2px solid #fff; }
+.chat { position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column; height: 100%; height: 100dvh;
+  background: radial-gradient(110% 55% at 50% -5%, #fff2f7 0%, var(--bg) 55%, var(--bg-2) 100%); padding-top: env(safe-area-inset-top, 0px); }
+.chat-head { display: flex; align-items: center; gap: 10px; background: var(--card); border-bottom: 2px solid var(--line);
+  padding-block: 10px; padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
+.chat-back { border: none; background: var(--well); border-radius: 50%; width: 40px; height: 40px; font-size: 1.3rem; color: var(--pink-deep); font-weight: 900; padding: 0; flex: none; }
+.chat-who { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.chat-who b { font-family: var(--display); font-weight: 600; font-size: 1.15rem; color: var(--pink-deep); }
+.chat-who small { color: var(--muted); font-weight: 700; font-size: .8rem; }
+.chat-avatar { width: 44px; height: 50px; flex: none; }
+.chat-avatar svg { width: 100%; height: 100%; }
+.chat-list { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px;
+  padding-block: 14px; padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); }
+.chat-empty { margin: auto; text-align: center; color: var(--muted); font-weight: 700; max-width: 260px; }
+.chat-empty .stk { margin: 0 auto 8px; }
+.daysep { align-self: center; font-size: .72rem; color: var(--muted); font-weight: 800; background: var(--card); padding: 3px 12px; border-radius: 99px; margin: 8px 0 4px; }
+.msg { position: relative; max-width: 80%; align-self: flex-start; background: #fff; color: var(--ink); border-radius: 20px 20px 20px 6px;
+  padding: 8px 12px; box-shadow: 0 2px 0 var(--line); overflow-wrap: anywhere; font-size: 1rem; line-height: 1.35; cursor: pointer; }
+.msg.me { align-self: flex-end; background: var(--pink); color: #fff; border-radius: 20px 20px 6px 20px; box-shadow: 0 2px 0 var(--pink-deep); }
+.msg time { display: block; font-size: .66rem; opacity: .7; text-align: right; margin-top: 2px; font-weight: 700; }
+.msg.has-react { margin-bottom: 12px; }
+.msg .react { position: absolute; bottom: -14px; right: 8px; background: #fff; border: 2px solid var(--line); border-radius: 99px; font-size: .9rem; padding: 0 6px; line-height: 1.5; }
+.msg.me .react { right: auto; left: 8px; }
+.msg.stk-msg { background: none; box-shadow: none; padding: 0; }
+.msg.stk-msg time { color: var(--muted); opacity: 1; }
+.stk { position: relative; width: 108px; height: 120px; }
+.stk svg { width: 100%; height: 100%; overflow: visible; }
+.stk .emo { position: absolute; right: -2px; top: 0; font-size: 1.9rem; filter: drop-shadow(0 2px 2px rgba(0,0,0,.15)); }
+.stk-label { position: absolute; left: 50%; bottom: -2px; transform: translateX(-50%); background: #fff; color: var(--pink-deep); font-weight: 900; font-size: .72rem; border-radius: 99px; padding: 1px 8px; white-space: nowrap; box-shadow: 0 2px 0 var(--line); }
+.msg.fx-msg { align-self: center; background: var(--card); color: var(--pink-deep); font-weight: 800; text-align: center; border-radius: 16px; box-shadow: 0 2px 0 var(--line); }
+.msg.fx-msg .big { display: block; font-size: 2rem; line-height: 1.1; }
+.msg.fx-msg .again { margin-top: 4px; border: none; background: var(--well); border-radius: 99px; padding: 3px 10px; font-weight: 800; font-size: .74rem; color: var(--pink-deep); }
+.msg.card-msg { background: #fffdf8; color: var(--ink); border: 2px dashed var(--line); box-shadow: none; max-width: 88%; }
+.msg.me.card-msg { background: #fff4f8; }
+.card-kind { font-size: .7rem; font-weight: 900; color: var(--pink-deep); text-transform: uppercase; letter-spacing: .6px; }
+.card-q { font-family: var(--display); font-weight: 600; font-size: 1.05rem; margin: 2px 0 8px; }
+.card-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.card-opts button { border: 2px solid var(--line); background: var(--well); border-radius: 14px; padding: 8px 6px; font-weight: 800; font-size: .85rem; color: var(--ink); }
+.card-opts button.pick { background: var(--pink); border-color: var(--pink); color: #fff; }
+.card-res { font-size: .82rem; font-weight: 800; color: var(--muted); margin-top: 6px; }
+.roll { font-size: 2.4rem; line-height: 1; display: block; text-align: center; }
+.roll.spin { animation: spin .7s ease-out; }
+@keyframes spin { from { transform: rotate(-540deg) scale(.4); } }
+.seen { align-self: flex-end; font-size: .7rem; color: var(--muted); font-weight: 800; margin-top: -2px; }
+.typing { align-self: flex-start; background: #fff; border-radius: 20px; padding: 10px 14px; box-shadow: 0 2px 0 var(--line); display: flex; gap: 4px; }
+.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--pink); animation: dot 1s infinite; }
+.typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes dot { 50% { transform: translateY(-4px); opacity: .5; } }
+.reactbar { align-self: flex-start; display: flex; gap: 4px; background: #fff; border-radius: 99px; padding: 4px 6px; box-shadow: 0 4px 14px rgba(224,68,126,.25); margin-top: -2px; }
+.reactbar.me { align-self: flex-end; }
+.reactbar button { border: none; background: none; font-size: 1.4rem; padding: 2px 4px; }
+.reactbar button.on { background: var(--well); border-radius: 50%; }
+.tray { background: var(--card); border-top: 2px solid var(--line); display: flex; flex-direction: column; gap: 8px;
+  padding-block: 10px; padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
+.tray .tabs { grid-template-columns: repeat(3, 1fr); }
+.tray-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-height: 34vh; overflow-y: auto; }
+.tray-grid button { border: 2px solid var(--line); background: var(--well); border-radius: 16px; padding: 6px 2px; font-weight: 800; font-size: .72rem; color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.15; }
+.tray-grid .stk { width: 56px; height: 64px; }
+.tray-grid .stk .emo { font-size: 1.1rem; }
+.tray-grid .big { font-size: 1.8rem; line-height: 1.1; }
+.composer { display: flex; gap: 8px; align-items: center; background: var(--card); border-top: 2px solid var(--line);
+  padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
+.composer input { flex: 1; min-width: 0; border-radius: 99px !important; }
+.plus { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: var(--well); font-size: 1.5rem; font-weight: 900; color: var(--pink-deep); padding: 0; line-height: 1; transition: transform .2s; }
+.plus[aria-expanded="true"] { transform: rotate(45deg); }
+.sendbtn { flex: none; width: 46px; height: 46px; border-radius: 50%; border: none; background: var(--pink); color: #fff; font-size: 1.25rem; padding: 0; box-shadow: 0 3px 0 var(--pink-deep); }
+.sendbtn:disabled { opacity: .5; }
+body.chat-open { overflow: hidden; }
+body.chat-open .toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; }
+
 @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
 </style>
 
@@ -534,6 +609,30 @@ body.monthsary {
       <button class="ghost" type="button" id="switchSide">Switch phone owner</button>
       <button class="ghost" type="button" id="closeSettings">Close</button>
     </div>
+  </form>
+</div>
+
+<button class="chat-fab" type="button" id="chatOpen" aria-label="Open chat">💬<span class="badge" id="chatBadge" hidden>0</span></button>
+
+<div class="chat" id="chat" hidden role="dialog" aria-modal="true" aria-labelledby="chatName">
+  <div class="chat-head">
+    <button class="chat-back" type="button" id="chatClose" aria-label="Back">‹</button>
+    <div class="chat-avatar" id="chatAvatar" aria-hidden="true"></div>
+    <div class="chat-who"><b id="chatName">Sayang</b><small id="chatStatus">Our little chat</small></div>
+  </div>
+  <div class="chat-list" id="chatList" aria-live="polite"></div>
+  <div class="tray" id="tray" hidden>
+    <div class="tabs" role="tablist" id="trayTabs">
+      <button class="tab" role="tab" type="button" data-t="stickers"><span aria-hidden="true">🐧</span>Stickers</button>
+      <button class="tab" role="tab" type="button" data-t="fx"><span aria-hidden="true">✨</span>Effects</button>
+      <button class="tab" role="tab" type="button" data-t="play"><span aria-hidden="true">🎲</span>Play</button>
+    </div>
+    <div class="tray-grid" id="trayGrid"></div>
+  </div>
+  <form class="composer" id="composer">
+    <button class="plus" type="button" id="trayToggle" aria-label="Stickers and more" aria-expanded="false">+</button>
+    <input type="text" id="chatInput" maxlength="500" placeholder="Message…" autocomplete="off" enterkeyhint="send">
+    <button class="sendbtn" type="submit" id="chatSend" aria-label="Send">➤</button>
   </form>
 </div>
 
@@ -1552,6 +1651,322 @@ body.monthsary {
     if (focused && $(focused)) { $(focused).value = keep; $(focused).focus(); }
   }
 
+  // ---------- chat ----------
+  const STICKERS = [
+    ["love", "happy", "💗", "Love you"], ["hug", "happy", "🤗", "Hug!"], ["kiss", "happy", "💋", "Mwah"], ["miss", "ok", "🥺", "Miss you"],
+    ["sleepy", "sleep", "💤", "Sleepy"], ["hungry", "hungry", "🍚", "Lapar"], ["merajuk", "hungry", "💢", "Merajuk"], ["yay", "happy", "✨", "Yay!"],
+    ["gn", "sleep", "🌙", "Good night"], ["gm", "happy", "☀️", "Morning!"], ["sorry", "ok", "🥹", "Sorry…"], ["proud", "happy", "🏆", "Proud of you"]
+  ];
+  const EFFECTS = [
+    ["hug", "🤗", "Big hug"], ["kiss", "💋", "Kisses"], ["hearts", "💗", "Heart rain"], ["fireworks", "🎆", "Fireworks"],
+    ["flowers", "🌸", "Flowers"], ["snow", "❄️", "Snowfall"], ["stars", "⭐", "Wish on stars"], ["confetti", "🎉", "Confetti"]
+  ];
+  const WYR = [
+    ["a beach date", "a mountain date"], ["a week together with no phones", "a month of daily calls"], ["cook for me", "I cook for you"],
+    ["matching outfits for a day", "matching keychains forever"], ["a surprise visit", "a planned trip"], ["breakfast in bed", "a midnight snack run"],
+    ["watch the sunrise together", "watch the sunset together"], ["a handwritten letter", "a voice note love song"], ["mamak at 2am", "fancy dinner at 8pm"],
+    ["live by the sea", "live in the city"], ["a cat", "a dog"], ["dance in the rain", "cuddle during a storm"],
+    ["travel Japan together", "travel Korea together"], ["know my thoughts for a day", "swap lives for a day"], ["a karaoke date", "an arcade date"],
+    ["a picnic", "a café-hopping day"], ["always be early", "always be a bit late"], ["get a hug", "get a forehead kiss"],
+    ["road trip to Penang", "road trip to Langkawi"], ["get flowers", "get chocolates"], ["sing to me", "dance for me"],
+    ["one long call", "texting all day"], ["plan our wedding", "plan our honeymoon"], ["stay up late talking", "wake up early together"]
+  ];
+  const TRUTHS = [
+    "What's the first thing you thought when you saw me?", "What's a song that makes you think of me?", "When did you last smile because of me?",
+    "What's something you've never told me?", "What do you do when you miss me?", "What's your favourite photo of us?",
+    "What's one thing you want us to do next time we meet?", "Which of my messages did you read more than once?",
+    "What do you love most about my voice?", "What's your secret nickname for me in your head?", "What's a habit of mine you find cute?",
+    "When did you realise you liked me?", "What's the sweetest thing I've done for you?", "What would you do if I appeared at your door right now?",
+    "What's one thing that always makes you think of me?", "What's your favourite way to fall asleep when we're on a call?"
+  ];
+  const PLAY = [
+    ["wyr", "🤔", "Would you rather"], ["truth", "💌", "Sweet truth"], ["coin", "🪙", "Flip a coin"], ["dice", "🎲", "Roll a dice"],
+    ["rate", "⭐", "Rate my day"], ["pick", "🍽️", "What do we eat?"]
+  ];
+  const FOODS = ["Nasi lemak", "Mamak", "Sushi", "Korean BBQ", "Pizza", "Nasi goreng", "Laksa", "Burger", "Satay", "Steamboat", "Chicken rice", "Roti canai"];
+
+  let chatMine = null, chatTheirs = null, chatReady = false, chatOpen = false, trayTab = "stickers", reactFor = null;
+  let chatSeenTs = 0, chatPrimed = false, typingOther = false;
+  const chatSubs = [];
+  const fmtTime = (t) => new Date(t).toLocaleTimeString("en-MY", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kuala_Lumpur" });
+  const dayLabel = (t) => {
+    const k = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuala_Lumpur" }).format(new Date(t));
+    const diff = dayNum(todayKey()) - dayNum(k);
+    return diff === 0 ? "Today" : diff === 1 ? "Yesterday" : new Date(t).toLocaleDateString("en-MY", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Kuala_Lumpur" });
+  };
+  const stickerHTML = (id, s0) => {
+    const st = STICKERS.find((x) => x[0] === id) || STICKERS[0];
+    const acc = ((docOf(s0) || {}).acc) || defaultAcc(s0);
+    return `<div class="stk">${penguinSVG({ st: st[1], acc }, s0 === "pg")}<span class="emo">${st[2]}</span></div>`;
+  };
+
+  function subscribeChat() {
+    chatSubs.splice(0).forEach((u) => u());
+    if (!db || !side) return;
+    chatReady = false;
+    chatSubs.push(db.doc("chat/" + side).onSnapshot((snap) => {
+      if (!chatWriting && !chatDirty) chatMine = snap.exists ? JSON.parse(JSON.stringify(snap.data())) : (chatMine || { msgs: [], readAt: 0, reacts: {}, ans: {} });
+      if (!snap.metadata.fromCache) chatReady = true;
+      renderChat(); renderChatBadge();
+    }, () => {}));
+    chatSubs.push(db.doc("chat/" + other(side)).onSnapshot((snap) => {
+      chatTheirs = snap.exists ? snap.data() : null;
+      onTheirChat();
+      renderChat(); renderChatBadge();
+    }, () => {}));
+  }
+  let chatWriting = false, chatDirty = false;
+  async function flushChat() {
+    if (!db || !side || !chatReady) return;
+    chatDirty = true;
+    if (chatWriting) return;
+    chatWriting = true;
+    while (chatDirty) {
+      chatDirty = false;
+      try { await db.doc("chat/" + side).set(JSON.parse(JSON.stringify(chatMine))); }
+      catch { toast("Couldn't send. Check your connection."); break; }
+    }
+    chatWriting = false;
+  }
+  function blankChat() { return { msgs: [], readAt: 0, reacts: {}, ans: {} }; }
+  function sendMsg(m, notifyText) {
+    if (!chatReady) { toast("Chat is still loading…"); return; }
+    chatMine = chatMine || blankChat();
+    m.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    m.t = Date.now();
+    chatMine.msgs = [...(chatMine.msgs || []), m].slice(-300);
+    chatMine.readAt = Date.now();
+    renderChat(true); flushChat();
+    notifyHook({ k: "chat", text: notifyText });
+  }
+  function allMsgs() {
+    const a = ((chatMine && chatMine.msgs) || []).map((m) => ({ ...m, s: side }));
+    const b = ((chatTheirs && chatTheirs.msgs) || []).map((m) => ({ ...m, s: other(side) }));
+    return a.concat(b).sort((x, y) => x.t - y.t);
+  }
+  function unreadCount() {
+    const readAt = (chatMine && chatMine.readAt) || 0;
+    return ((chatTheirs && chatTheirs.msgs) || []).filter((m) => m.t > readAt).length;
+  }
+  function renderChatBadge() {
+    const n = unreadCount();
+    $("chatBadge").hidden = !n || chatOpen;
+    $("chatBadge").textContent = n > 9 ? "9+" : String(n);
+  }
+  function markRead() {
+    if (!chatOpen || !chatReady || !chatTheirs) return;
+    const newest = ((chatTheirs.msgs) || []).reduce((m, x) => Math.max(m, x.t), 0);
+    chatMine = chatMine || blankChat();
+    if (newest > (chatMine.readAt || 0)) { chatMine.readAt = Date.now(); flushChat(); }
+  }
+  function previewText(m) {
+    if (m.k === "text") return m.text;
+    if (m.k === "sticker") { const st = STICKERS.find((x) => x[0] === m.st); return `sent a sticker: ${st ? st[3] : ""}`; }
+    if (m.k === "fx") { const e = EFFECTS.find((x) => x[0] === m.fx); return `sent ${e ? e[2].toLowerCase() : "an effect"} ${e ? e[1] : ""}`; }
+    if (m.k === "wyr") return `asked: would you rather ${m.a} or ${m.b}?`;
+    if (m.k === "truth") return `asked: ${m.q}`;
+    if (m.k === "rate") return "wants you to rate your day ⭐";
+    if (m.k === "coin") return `flipped a coin: ${m.res}`;
+    if (m.k === "dice") return `rolled a ${m.res} 🎲`;
+    if (m.k === "pick") return `picked our food: ${m.res}`;
+    return "sent you something";
+  }
+  function onTheirChat() {
+    const msgs = (chatTheirs && chatTheirs.msgs) || [];
+    const newest = msgs.reduce((m, x) => Math.max(m, x.t), 0);
+    if (!chatPrimed) { chatPrimed = true; chatSeenTs = newest; return; }
+    const fresh = msgs.filter((m) => m.t > chatSeenTs);
+    if (!fresh.length) { markRead(); return; }
+    chatSeenTs = newest;
+    for (const m of fresh) if (m.k === "fx") playFx(m.fx);
+    const last = fresh[fresh.length - 1];
+    if (!chatOpen) toast(`${nm(other(side))}: ${previewText(last).slice(0, 90)}`);
+    else if (navigator.vibrate) try { navigator.vibrate(20); } catch {}
+    markRead();
+  }
+
+  function rain(txt, n, fs) {
+    if (reduced) n = Math.min(n, 6);
+    for (let i = 0; i < n; i++) parts.push({ x: Math.random() * W, y: -30 - Math.random() * H * .6, vx: (Math.random() - .5) * .8, vy: 1.5 + Math.random() * 2, life: 2.2, txt, fs: fs || 26, c: "#000", s: 2 });
+    if (!fxRaf) fxRaf = requestAnimationFrame(stepFx);
+  }
+  function playFx(kind) {
+    if (kind === "hug") { parts.push({ x: W / 2, y: H / 2, vx: 0, vy: -.6, life: 1.6, txt: "🤗", fs: 110, c: "#000", s: 2 }); burst(W / 2, H / 2, 60, true); if (!fxRaf) fxRaf = requestAnimationFrame(stepFx); }
+    else if (kind === "kiss") rain("💋", 26);
+    else if (kind === "hearts") rain("💗", 34);
+    else if (kind === "flowers") rain("🌸", 32);
+    else if (kind === "snow") rain("❄️", 34, 20);
+    else if (kind === "stars") rain("⭐", 26);
+    else if (kind === "confetti") { for (let i = 0; i < 4; i++) setTimeout(() => burst(W * (.2 + Math.random() * .6), H * (.2 + Math.random() * .4), 50, false), i * 180); rain("🎉", 12); }
+    else if (kind === "fireworks") { for (let i = 0; i < 7; i++) setTimeout(() => burst(W * (.15 + Math.random() * .7), H * (.12 + Math.random() * .45), 55, true), i * 260); }
+    if (navigator.vibrate) try { navigator.vibrate([30, 40, 30]); } catch {}
+  }
+
+  function renderChat(scrollDown) {
+    if (!chatOpen) return;
+    const list = $("chatList"), o = other(side), oN = nm(o);
+    const atBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+    $("chatName").textContent = oN;
+    const here = peers.some((p) => !p.isMe && p.presence && p.presence.side === o);
+    $("chatStatus").textContent = typingOther ? "typing…" : here ? "here now 💗" : (people[o] && people[o].seenAt) ? `was here ${ago(people[o].seenAt)}` : "Our little chat";
+    list.textContent = "";
+    const msgs = allMsgs();
+    if (!msgs.length) {
+      const e = el("div", "chat-empty"); e.innerHTML = stickerHTML("love", side);
+      e.appendChild(el("p", "", `Say hi to ${oN}! Tap + for stickers, effects and little games.`));
+      list.appendChild(e);
+    }
+    const myReacts = (chatMine && chatMine.reacts) || {}, theirReacts = (chatTheirs && chatTheirs.reacts) || {};
+    const myAns = (chatMine && chatMine.ans) || {}, theirAns = (chatTheirs && chatTheirs.ans) || {};
+    let lastDay = "";
+    for (const m of msgs) {
+      const d = dayLabel(m.t);
+      if (d !== lastDay) { list.appendChild(el("div", "daysep", d)); lastDay = d; }
+      const mine2 = m.s === side;
+      const b = el("div", "msg" + (mine2 ? " me" : ""));
+      b.dataset.id = m.id;
+      if (m.k === "text") b.appendChild(document.createTextNode(m.text));
+      else if (m.k === "sticker") { b.classList.add("stk-msg"); b.innerHTML = stickerHTML(m.st, m.s); const st = STICKERS.find((x) => x[0] === m.st); if (st) b.firstChild.appendChild(el("span", "stk-label", st[3])); }
+      else if (m.k === "fx") {
+        const e = EFFECTS.find((x) => x[0] === m.fx) || EFFECTS[0];
+        b.classList.add("fx-msg");
+        b.append(el("span", "big", e[1]), document.createTextNode(`${mine2 ? "You" : nm(m.s)} sent ${e[2].toLowerCase()}`));
+        const again = el("button", "again", "Play again"); again.type = "button";
+        again.addEventListener("click", (ev) => { ev.stopPropagation(); playFx(m.fx); });
+        b.appendChild(el("br")); b.appendChild(again);
+      } else if (m.k === "wyr" || m.k === "rate") {
+        b.classList.add("card-msg");
+        const answers = mine2 ? theirAns : myAns;   // the other person answers your card
+        const picked = answers[m.id];
+        b.appendChild(el("div", "card-kind", m.k === "wyr" ? "Would you rather" : "Rate my day"));
+        b.appendChild(el("div", "card-q", m.k === "wyr" ? `${m.a} or ${m.b}?` : `How was your day, ${mine2 ? oN : "really"}?`));
+        const opts = el("div", "card-opts");
+        const choices = m.k === "wyr" ? [["a", m.a], ["b", m.b]] : [["1", "😩 Rough"], ["2", "😐 Okay"], ["3", "🙂 Good"], ["4", "🥰 Amazing"]];
+        if (m.k === "rate") opts.style.gridTemplateColumns = "1fr 1fr";
+        for (const [k, label] of choices) {
+          const btn = el("button", picked === k ? "pick" : "", label); btn.type = "button";
+          btn.disabled = mine2 || !chatReady;
+          btn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            chatMine = chatMine || blankChat(); chatMine.ans = { ...(chatMine.ans || {}), [m.id]: k };
+            const ids = Object.keys(chatMine.ans); if (ids.length > 200) delete chatMine.ans[ids[0]];
+            renderChat(); flushChat();
+            notifyHook({ k: "chat", text: m.k === "wyr" ? `would rather ${k === "a" ? m.a : m.b}` : `rated their day: ${label}` });
+            const r = btn.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 16, true);
+          });
+          opts.appendChild(btn);
+        }
+        b.appendChild(opts);
+        b.appendChild(el("div", "card-res", picked ? `${mine2 ? oN : "You"} picked: ${choices.find((c) => c[0] === picked)[1]}` : mine2 ? `Waiting for ${oN} to answer…` : "Tap your answer"));
+      } else if (m.k === "truth") {
+        b.classList.add("card-msg");
+        b.append(el("div", "card-kind", "Sweet truth"), el("div", "card-q", m.q), el("div", "card-res", mine2 ? `${oN} answers in the chat` : "Answer in a message 💌"));
+      } else if (m.k === "coin" || m.k === "dice" || m.k === "pick") {
+        b.classList.add("card-msg");
+        const icon = m.k === "coin" ? "🪙" : m.k === "dice" ? ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"][m.res - 1] : "🍽️";
+        const r = el("span", "roll" + (Date.now() - m.t < 4000 ? " spin" : ""), icon);
+        b.append(el("div", "card-kind", m.k === "coin" ? "Coin flip" : m.k === "dice" ? "Dice roll" : "What do we eat?"), r,
+          el("div", "card-q", m.k === "coin" ? m.res : m.k === "dice" ? `Rolled a ${m.res}` : m.res));
+        b.style.textAlign = "center";
+      }
+      const rx = mine2 ? theirReacts[m.id] : myReacts[m.id];
+      if (rx) { b.classList.add("has-react"); b.appendChild(el("span", "react", rx)); }
+      b.appendChild(el("time", "", fmtTime(m.t)));
+      if (!mine2) b.addEventListener("click", () => { reactFor = reactFor === m.id ? null : m.id; renderChat(); });
+      list.appendChild(b);
+      if (reactFor === m.id && !mine2) {
+        const bar = el("div", "reactbar");
+        for (const e of ["💗", "😂", "🥺", "😍", "👍", "🔥"]) {
+          const rb = el("button", myReacts[m.id] === e ? "on" : "", e); rb.type = "button";
+          rb.addEventListener("click", () => {
+            chatMine = chatMine || blankChat();
+            const rs = { ...(chatMine.reacts || {}) };
+            if (rs[m.id] === e) delete rs[m.id]; else rs[m.id] = e;
+            const ids = Object.keys(rs); if (ids.length > 200) delete rs[ids[0]];
+            chatMine.reacts = rs; reactFor = null; renderChat(); flushChat();
+            if (rs[m.id]) notifyHook({ k: "chat", text: `reacted ${e} to your message` });
+          });
+          bar.appendChild(rb);
+        }
+        list.appendChild(bar);
+      }
+    }
+    // "Seen" under my last message
+    const myLast = msgs.filter((m) => m.s === side).pop();
+    if (myLast && chatTheirs && (chatTheirs.readAt || 0) >= myLast.t && msgs[msgs.length - 1] === myLast) list.appendChild(el("div", "seen", "Seen ✓✓"));
+    if (typingOther) { const t = el("div", "typing"); t.append(el("i"), el("i"), el("i")); list.appendChild(t); }
+    if (scrollDown || atBottom) list.scrollTop = list.scrollHeight;
+  }
+
+  function renderTray() {
+    for (const b of document.querySelectorAll("#trayTabs .tab")) b.setAttribute("aria-selected", String(b.dataset.t === trayTab));
+    const g = $("trayGrid"); g.textContent = "";
+    if (trayTab === "stickers") for (const st of STICKERS) {
+      const b = el("button"); b.type = "button"; b.innerHTML = stickerHTML(st[0], side); b.appendChild(document.createTextNode(st[3]));
+      b.addEventListener("click", () => sendMsg({ k: "sticker", st: st[0] }, `sent a sticker: ${st[3]} ${st[2]}`));
+      g.appendChild(b);
+    }
+    else if (trayTab === "fx") for (const e of EFFECTS) {
+      const b = el("button"); b.type = "button"; b.append(el("span", "big", e[1]), document.createTextNode(e[2]));
+      b.addEventListener("click", () => { playFx(e[0]); sendMsg({ k: "fx", fx: e[0] }, `sent you ${e[2].toLowerCase()} ${e[1]}`); });
+      g.appendChild(b);
+    }
+    else for (const pl of PLAY) {
+      const b = el("button"); b.type = "button"; b.append(el("span", "big", pl[1]), document.createTextNode(pl[2]));
+      b.addEventListener("click", () => {
+        const k = pl[0];
+        if (k === "wyr") { const q = WYR[Math.floor(Math.random() * WYR.length)]; sendMsg({ k, a: q[0], b: q[1] }, `asks: would you rather ${q[0]} or ${q[1]}?`); }
+        else if (k === "truth") { const q = TRUTHS[Math.floor(Math.random() * TRUTHS.length)]; sendMsg({ k, q }, `asks: ${q}`); }
+        else if (k === "coin") { const res = Math.random() < .5 ? "Heads" : "Tails"; sendMsg({ k, res }, `flipped a coin: ${res} 🪙`); }
+        else if (k === "dice") { const res = 1 + Math.floor(Math.random() * 6); sendMsg({ k, res }, `rolled a ${res} 🎲`); }
+        else if (k === "pick") { const res = FOODS[Math.floor(Math.random() * FOODS.length)]; sendMsg({ k, res }, `picked our food: ${res} 🍽️`); }
+        else if (k === "rate") sendMsg({ k }, "wants you to rate your day ⭐");
+      });
+      g.appendChild(b);
+    }
+  }
+  for (const b of document.querySelectorAll("#trayTabs .tab")) b.addEventListener("click", () => { trayTab = b.dataset.t; renderTray(); });
+  $("trayToggle").addEventListener("click", () => {
+    const open = $("tray").hidden;
+    $("tray").hidden = !open; $("trayToggle").setAttribute("aria-expanded", String(open));
+    if (open) { renderTray(); $("chatInput").blur(); }
+    renderChat(true);
+  });
+  function openChat() {
+    if (!side) return;
+    chatOpen = true; $("chat").hidden = false; document.body.classList.add("chat-open");
+    $("chatAvatar").innerHTML = penguinSVG({ st: "happy", acc: ((docOf(other(side)) || {}).acc) || defaultAcc(other(side)) }, other(side) === "pg");
+    $("chatSend").disabled = !db;
+    renderChat(true); renderChatBadge(); markRead();
+    try { history.pushState({ chat: 1 }, ""); } catch {}
+  }
+  function closeChat(fromHistory) {
+    if (!chatOpen) return;
+    chatOpen = false; $("chat").hidden = true; document.body.classList.remove("chat-open");
+    $("tray").hidden = true; $("trayToggle").setAttribute("aria-expanded", "false"); reactFor = null;
+    setTyping(false); renderChatBadge();
+    if (!fromHistory) try { if (history.state && history.state.chat) history.back(); } catch {}
+  }
+  $("chatOpen").addEventListener("click", openChat);
+  $("chatClose").addEventListener("click", () => closeChat(false));
+  addEventListener("popstate", () => closeChat(true));
+  $("composer").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const v = $("chatInput").value.trim(); if (!v) return;
+    $("chatInput").value = ""; setTyping(false);
+    sendMsg({ k: "text", text: v.slice(0, 500) }, v.slice(0, 120));
+  });
+  let typingTimer, typingNow = false;
+  function setTyping(v) {
+    if (typingNow === v) return; typingNow = v;
+    if (room) room.presence({ typing: v }).catch(() => {});
+  }
+  $("chatInput").addEventListener("input", () => {
+    setTyping(!!$("chatInput").value.trim());
+    clearTimeout(typingTimer); typingTimer = setTimeout(() => setTyping(false), 4000);
+  });
+  $("chatInput").addEventListener("focus", () => { if (!$("tray").hidden) { $("tray").hidden = true; $("trayToggle").setAttribute("aria-expanded", "false"); } setTimeout(() => renderChat(true), 300); });
+
   let recentLive = false, liveTimer;
   function incoming() {
     travel(other(side)); hop(other(side));
@@ -1580,6 +1995,7 @@ body.monthsary {
     const tk = todayKey();
     for (const s of SIDES) unsubs.push(db.doc(`answers/${tk}_${s}`).onSnapshot((snap) => { answers[s] = snap.exists ? snap.data() : null; if (!editing) renderQ(); }, () => {}));
     subscribeGames();
+    subscribeChat();
     subscribeLetters();
     unsubs.push(db.doc("live/" + other(side)).onSnapshot((snap) => { liveOther = snap.exists ? snap.data() : null; renderStatus(); tickHold(); }, () => {}));
   }
@@ -1607,7 +2023,11 @@ body.monthsary {
       if (side) connectDb();
     }
     if (room) {
-      room.onPeers((ch) => { peers = ch.peers; renderStatus(); tickHold(); });
+      room.onPeers((ch) => {
+        peers = ch.peers; renderStatus(); tickHold();
+        const t = peers.some((p) => !p.isMe && side && p.presence && p.presence.side === other(side) && p.presence.typing);
+        if (t !== typingOther) { typingOther = t; renderChat(); }
+      });
       room.on("spark", (m) => { if (!m.isMe && side && m.data && m.data.from === other(side)) { recentLive = true; clearTimeout(liveTimer); liveTimer = setTimeout(() => (recentLive = false), 4000); incoming(); } });
       if (side) room.presence({ side, holding: false }).catch(() => {});
     }
@@ -1812,7 +2232,7 @@ body.monthsary {
     for (const p of parts) {
       p.x += p.vx; p.y += p.vy; p.vy += .12; p.vx *= .985; p.life -= .016;
       ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c;
-      if (p.txt) { ctx.font = "22px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText(p.txt, p.x, p.y); }
+      if (p.txt) { ctx.font = (p.fs || 22) + "px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText(p.txt, p.x, p.y); }
       else if (p.heart) heart(p.x, p.y, p.s * 3);
       else { ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.283); ctx.fill(); if (p.ring) { ctx.strokeStyle = "rgba(120,170,210,.7)"; ctx.lineWidth = 1; ctx.stroke(); } }
     }

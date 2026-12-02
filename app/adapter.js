@@ -347,7 +347,7 @@
   const lastSent = {};
   window.sparksNotify = (entry) => {
     if (!me || !entry || entry.k === "hold") return;
-    const gap = entry.k === "spark" ? 60e3 : 8e3;
+    const gap = entry.k === "spark" ? 60e3 : entry.k === "chat" ? 2500 : 8e3;
     const now = Date.now();
     if (now - (lastSent[entry.k] || 0) < gap) return;
     lastSent[entry.k] = now;
@@ -362,6 +362,7 @@
       entry.k === "answer" ? "answered today's question. Your turn!" :
       entry.k === "quiz" ? "finished today's quiz. Your turn!" :
       entry.k === "meet" ? "set the date for your next meet-up 💗" :
+      entry.k === "chat" ? String(entry.text || "sent you a message").slice(0, 150) :
       entry.k === "game" ? String(entry.text || "played a game with you 🎮").slice(0, 120) :
       entry.k === "win" ? `won a game of ${String(entry.text || "").slice(0, 40)} 🏆` :
       entry.k === "snow" ? "threw a snowball at your penguin ❄️" :
