@@ -445,12 +445,19 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
 .callui { position: fixed; inset: 0; z-index: 70; background: radial-gradient(120% 70% at 50% 0%, #5a3f7a 0%, #241a46 70%); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
   padding: calc(28px + env(safe-area-inset-top, 0px)) 16px calc(28px + env(safe-area-inset-bottom, 0px)); overflow: hidden; }
 .callui #remoteVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
-.callui #localVideo { position: absolute; top: calc(16px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); width: 104px; height: 150px; object-fit: cover; border-radius: 16px; border: 2px solid #fff; background: #222; z-index: 3; transform: scaleX(-1); }
+.callui #localVideo { position: absolute; bottom: calc(250px + env(safe-area-inset-bottom, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); width: 104px; height: 150px; object-fit: cover; border-radius: 16px; border: 2px solid #fff; background: #222; z-index: 3; transform: scaleX(-1); }
 .callui #localVideo.back { transform: none; }
 .call-top { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; text-shadow: 0 2px 8px rgba(0,0,0,.4); }
 .call-top b { font-family: var(--display); font-size: 1.8rem; font-weight: 600; }
 .call-top span { font-weight: 700; opacity: .9; font-variant-numeric: tabular-nums; }
 .hear { border: none; border-radius: 99px; background: #fff; color: #241a46; font-weight: 900; font-size: 1rem; padding: 10px 18px; margin-top: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.3); animation: hop 1.2s ease-in-out infinite; }
+.cwrap { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: .74rem; font-weight: 800; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.5); min-width: 64px; }
+.cbtn.muted, .cbtn.muted[aria-pressed="true"] { background: #e5384f; color: #fff; }
+.mutedbanner { background: #e5384f; color: #fff; font-weight: 800; border-radius: 99px; padding: 8px 16px; margin-top: 6px; font-size: .9rem; }
+.health { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+.health span { background: rgba(0,0,0,.35); border-radius: 99px; padding: 4px 10px; font-size: .78rem; font-weight: 800; }
+.health span.ok { background: rgba(60,194,122,.85); }
+.health span.bad { background: rgba(229,56,79,.9); }
 .call-avatar { width: 150px; height: 170px; animation: bob 2.6s ease-in-out infinite; }
 .call-avatar svg { width: 100%; height: 100%; }
 .callui.ringing .call-avatar { animation: hop 1s ease-in-out infinite; }
@@ -742,6 +749,9 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     <div class="call-avatar" id="callAvatar" aria-hidden="true"></div>
     <b id="callName">Sayang</b>
     <button class="hear" type="button" id="callHear" hidden>🔊 Tap to hear</button>
+    <div class="mutedbanner" id="callMutedBanner" hidden>🔇 You're muted</div>
+    <button class="hear" type="button" id="callMicRestart" hidden>🎙️ Your mic stopped. Tap to restart it</button>
+    <div class="health" id="callHealth" hidden><span id="hMic">🎙️ Your mic …</span><span id="hHear">🔊 Hearing …</span></div>
     <span id="callState">Calling…</span>
   </div>
   <div class="call-incoming" id="callIncoming" hidden>
@@ -749,11 +759,11 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     <button class="cbtn accept" type="button" id="callAccept" aria-label="Accept">📞</button>
   </div>
   <div class="call-btns" id="callBtns">
-    <button class="cbtn" type="button" id="callMute" aria-pressed="false" aria-label="Mute">🎙️</button>
-    <button class="cbtn" type="button" id="callCam" aria-pressed="false" aria-label="Camera off">📷</button>
-    <button class="cbtn" type="button" id="callFlip" aria-label="Switch camera">🔄</button>
-    <button class="cbtn" type="button" id="callSpeaker" aria-pressed="false" aria-label="Penguin view">🐧</button>
-    <button class="cbtn end" type="button" id="callEnd" aria-label="End call">📞</button>
+    <div class="cwrap"><button class="cbtn" type="button" id="callMute" aria-pressed="false" aria-label="Mute your microphone">🎙️</button><span id="callMuteLbl">Mute</span></div>
+    <div class="cwrap" id="callCamWrap"><button class="cbtn" type="button" id="callCam" aria-pressed="false" aria-label="Turn camera off">📷</button><span id="callCamLbl">Camera</span></div>
+    <div class="cwrap" id="callFlipWrap"><button class="cbtn" type="button" id="callFlip" aria-label="Switch camera">🔄</button><span>Flip</span></div>
+    <div class="cwrap" id="callSpeakerWrap"><button class="cbtn" type="button" id="callSpeaker" aria-pressed="false" aria-label="Penguin view">🐧</button><span>Penguin</span></div>
+    <div class="cwrap"><button class="cbtn end" type="button" id="callEnd" aria-label="End call">📞</button><span>End</span></div>
   </div>
 </div>
 
@@ -2396,7 +2406,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
   }
   function setVideoUI() {
     const v = !!(call && call.video);
-    $("localVideo").hidden = !v || !call.local; $("callCam").hidden = !v; $("callFlip").hidden = !v; $("callSpeaker").hidden = !v;
+    $("localVideo").hidden = !v || !call.local; $("callCamWrap").hidden = !v; $("callFlipWrap").hidden = !v; $("callSpeakerWrap").hidden = !v;
     const remoteHasVideo = v && call.remote && call.remote.getVideoTracks().length > 0 && !call.penguinView;
     $("remoteVideo").hidden = !remoteHasVideo;
     $("callUI").classList.toggle("has-video", remoteHasVideo);
@@ -2416,6 +2426,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
       if (!call) return;
       if (pc.connectionState === "connected" && !call.connected) {
         call.connected = true; call.startedAt = Date.now();
+        stopRing(); startHealth();
         $("callUI").classList.remove("ringing");
         clearInterval(callTick); callTick = setInterval(() => { if (call) $("callState").textContent = fmtDur((Date.now() - call.startedAt) / 1000); }, 1000);
         $("callState").textContent = "0:00";
@@ -2431,7 +2442,82 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
   function unlockAudio() {
     const a = $("remoteAudio");
     try { a.muted = false; a.volume = 1; a.srcObject = new MediaStream(); a.play().catch(() => {}); } catch {}
-    try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { const ac = new AC(); ac.resume().then(() => ac.close()).catch(() => {}); } } catch {}
+    audioCtx();
+  }
+  // Ring sounds, made with Web Audio (no sound files). The context is created on the first tap so it's allowed to play later.
+  let actx = null, ringTimer = null;
+  function audioCtx() {
+    try {
+      if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; actx = new AC(); }
+      if (actx.state === "suspended") actx.resume().catch(() => {});
+      return actx;
+    } catch { return null; }
+  }
+  document.addEventListener("pointerdown", () => { if (!actx) audioCtx(); }, { capture: true, once: true });
+  function tone(ac, freqs, start, dur, vol) {
+    const g = ac.createGain(); g.connect(ac.destination);
+    g.gain.setValueAtTime(0, start); g.gain.linearRampToValueAtTime(vol, start + .02); g.gain.setValueAtTime(vol, start + dur - .05); g.gain.linearRampToValueAtTime(0, start + dur);
+    for (const f of freqs) { const o = ac.createOscillator(); o.type = "sine"; o.frequency.value = f; o.connect(g); o.start(start); o.stop(start + dur + .02); }
+  }
+  function startRing(kind) {
+    stopRing();
+    const ac = audioCtx(); if (!ac) return;
+    const play = () => {
+      const t = ac.currentTime + .05;
+      if (kind === "back") { tone(ac, [425], t, .4, .12); tone(ac, [425], t + .6, .4, .12); }        // Malaysian-style ringback
+      else { [1047, 1319, 1568, 1319, 1568, 2093].forEach((f, i) => tone(ac, [f], t + i * .16, .15, .18)); }   // cute chime
+    };
+    play(); ringTimer = setInterval(play, kind === "back" ? 3000 : 2200);
+  }
+  function stopRing() { clearInterval(ringTimer); ringTimer = null; }
+  // ---------- call health: is my voice going out, is hers coming in? ----------
+  let healthTimer = null, lastSent = 0, lastRecv = 0;
+  function stopHealth() { clearInterval(healthTimer); healthTimer = null; $("callHealth").hidden = true; }
+  function startHealth() {
+    stopHealth(); lastSent = 0; lastRecv = 0;
+    $("callHealth").hidden = false;
+    healthTimer = setInterval(async () => {
+      if (!call || !call.pc) return;
+      let sent = 0, recv = 0, inLevel = null;
+      try {
+        const st = await call.pc.getStats();
+        st.forEach((r) => {
+          if (r.type === "outbound-rtp" && (r.kind === "audio" || r.mediaType === "audio")) sent += r.bytesSent || 0;
+          if (r.type === "inbound-rtp" && (r.kind === "audio" || r.mediaType === "audio")) { recv += r.bytesReceived || 0; if (typeof r.audioLevel === "number") inLevel = r.audioLevel; }
+        });
+      } catch { return; }
+      const micTrack = call.local && call.local.getAudioTracks()[0];
+      const micDead = !micTrack || micTrack.readyState === "ended" || micTrack.muted;
+      const sending = sent > lastSent && !micDead;
+      const hearing = recv > lastRecv;
+      lastSent = sent; lastRecv = recv;
+      const o = nm(other(side));
+      $("hMic").className = call.muted ? "bad" : sending ? "ok" : "bad";
+      $("hMic").textContent = call.muted ? "🎙️ You're muted" : sending ? "🎙️ Your mic ✓" : "🎙️ Your mic isn't sending";
+      $("hHear").className = hearing ? "ok" : "bad";
+      $("hHear").textContent = hearing ? `🔊 Hearing ${o} ✓` : `🔊 Nothing from ${o}`;
+      $("callMicRestart").hidden = !micDead;
+      if (hearing && $("remoteAudio").paused) $("callHear").hidden = false;
+    }, 1500);
+  }
+  async function restartMic() {
+    if (!call || !call.pc) return;
+    try {
+      const ns = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      const nt = ns.getAudioTracks()[0];
+      const sender = call.pc.getSenders().find((x) => x.track ? x.track.kind === "audio" : false) || call.pc.getSenders().find((x) => !x.track);
+      if (sender) await sender.replaceTrack(nt);
+      call.local.getAudioTracks().forEach((t) => { t.stop(); call.local.removeTrack(t); });
+      call.local.addTrack(nt); watchMic(nt); setMuted(false);
+      $("callMicRestart").hidden = true;
+      toast("Mic restarted");
+    } catch { toast("Couldn't restart the mic. Check Sparks is allowed to use it."); }
+  }
+  function watchMic(t) {
+    if (!t) return;
+    t.onended = () => { if (call) $("callMicRestart").hidden = false; };
+    t.onmute = () => { if (call) $("callMicRestart").hidden = false; };
+    t.onunmute = () => { $("callMicRestart").hidden = true; };
   }
   function attachRemote() {
     if (!call || !call.remote) return;
@@ -2462,11 +2548,12 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     catch { toast(video ? "Allow the camera and microphone for Sparks to call." : "Allow the microphone for Sparks to call."); cleanupCall(); return; }
     if (!call || call.id !== id) { call && call.local && call.local.getTracks().forEach((t) => t.stop()); return; }
     if (video) { $("localVideo").srcObject = call.local; $("localVideo").play().catch(() => {}); }
-    setVideoUI();
+    setVideoUI(); watchMic(call.local.getAudioTracks()[0]);
     const pc = call.pc = makePC();
     call.local.getTracks().forEach((t) => pc.addTrack(t, call.local));
     await pc.setLocalDescription(await pc.createOffer());
     $("callState").textContent = "Calling…";
+    startRing("back");
     await iceDone(pc);
     if (!call || call.id !== id) return;
     await writeSession({ id, from: side, to: other(side), video, status: "ringing", offer: pc.localDescription.sdp, at: Date.now() });
@@ -2478,13 +2565,14 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     const d = callSession;
     if (!d || d.status !== "ringing" || d.to !== side) return;
     unlockAudio();
+    stopRing();
     $("callIncoming").hidden = true; $("callBtns").hidden = false;
     call = { id: d.id, role: "callee", video: !!d.video, connected: false };
     showCallUI("Connecting…");
     try { call.local = await getMedia(call.video); }
     catch { toast("Allow the microphone" + (call.video ? " and camera" : "") + " for Sparks."); await writeSession({ ...d, status: "declined", at: Date.now() }); cleanupCall(); return; }
     if (call.video) { $("localVideo").srcObject = call.local; $("localVideo").play().catch(() => {}); }
-    setVideoUI();
+    setVideoUI(); watchMic(call.local.getAudioTracks()[0]);
     const pc = call.pc = makePC();
     call.local.getTracks().forEach((t) => pc.addTrack(t, call.local));
     await pc.setRemoteDescription({ type: "offer", sdp: d.offer });
@@ -2495,6 +2583,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     try { wakeLock = await navigator.wakeLock.request("screen"); } catch {}
   }
   async function declineCall() {
+    stopRing();
     const d = callSession;
     $("callUI").hidden = true;
     if (d && d.status === "ringing") await writeSession({ ...d, status: "declined", at: Date.now() });
@@ -2520,7 +2609,8 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     }
     $("remoteAudio").srcObject = null; $("remoteVideo").srcObject = null; $("localVideo").srcObject = null; $("callHear").hidden = true;
     $("callUI").hidden = true; $("callIncoming").hidden = true; $("callBtns").hidden = false;
-    $("callMute").setAttribute("aria-pressed", "false"); $("callCam").setAttribute("aria-pressed", "false"); $("callSpeaker").setAttribute("aria-pressed", "false");
+    setMuted(false); stopRing(); stopHealth(); $("callMicRestart").hidden = true; $("callCamLbl").textContent = "Camera";
+    $("callCam").setAttribute("aria-pressed", "false"); $("callSpeaker").setAttribute("aria-pressed", "false");
     if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
   }
   async function onSession(d) {
@@ -2532,10 +2622,12 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
       $("callUI").classList.add("ringing");
       $("callIncoming").hidden = false; $("callBtns").hidden = true;
       $("localVideo").hidden = true; $("remoteVideo").hidden = true;
+      if (!ringTimer) startRing("in");
       if (navigator.vibrate) try { navigator.vibrate([400, 200, 400, 200, 400]); } catch {}
       return;
     }
     if (!$("callIncoming").hidden && (d.status !== "ringing" || !fresh) && !call) {
+      stopRing();
       $("callUI").hidden = true; $("callIncoming").hidden = true; $("callBtns").hidden = false;
       if (d.status === "ended" || d.status === "missed") toast(`Missed call from ${nm(other(side))}`);
       return;
@@ -2550,22 +2642,29 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     }
   }
   $("callHear").addEventListener("click", hearTap);
+  $("callMicRestart").addEventListener("click", restartMic);
   $("callVoiceBtn").addEventListener("click", () => startCall(false));
   $("callVideoBtn").addEventListener("click", () => startCall(true));
   $("callAccept").addEventListener("click", acceptCall);
   $("callDecline").addEventListener("click", declineCall);
   $("callEnd").addEventListener("click", () => hangUp("ended"));
-  $("callMute").addEventListener("click", () => {
-    if (!call || !call.local) return;
-    const on = $("callMute").getAttribute("aria-pressed") !== "true";
-    call.local.getAudioTracks().forEach((t) => (t.enabled = !on));
-    $("callMute").setAttribute("aria-pressed", String(on)); $("callMute").setAttribute("aria-label", on ? "Unmute" : "Mute");
-  });
+  function setMuted(on) {
+    if (call && call.local) call.local.getAudioTracks().forEach((t) => (t.enabled = !on));
+    if (call) call.muted = on;
+    $("callMute").setAttribute("aria-pressed", String(on));
+    $("callMute").classList.toggle("muted", on);
+    $("callMute").textContent = on ? "🔇" : "🎙️";
+    $("callMute").setAttribute("aria-label", on ? "Unmute your microphone" : "Mute your microphone");
+    $("callMuteLbl").textContent = on ? "Unmute" : "Mute";
+    $("callMutedBanner").hidden = !on;
+  }
+  $("callMute").addEventListener("click", () => { if (call && call.local) setMuted(!call.muted); });
   $("callCam").addEventListener("click", () => {
     if (!call || !call.local) return;
     const off = $("callCam").getAttribute("aria-pressed") !== "true";
     call.local.getVideoTracks().forEach((t) => (t.enabled = !off));
-    $("callCam").setAttribute("aria-pressed", String(off)); $("callCam").setAttribute("aria-label", off ? "Camera on" : "Camera off");
+    $("callCam").setAttribute("aria-pressed", String(off)); $("callCam").setAttribute("aria-label", off ? "Turn camera on" : "Turn camera off");
+    $("callCam").classList.toggle("muted", off); $("callCamLbl").textContent = off ? "Camera on" : "Camera";
   });
   $("callFlip").addEventListener("click", async () => {
     if (!call || !call.video || !call.pc) return;
