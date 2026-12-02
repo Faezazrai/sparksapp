@@ -450,7 +450,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
 .callui #remoteVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
 .callui #localVideo { position: absolute; bottom: calc(250px + env(safe-area-inset-bottom, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); width: 104px; height: 150px; object-fit: cover; border-radius: 16px; border: 2px solid #fff; background: #222; z-index: 3; transform: scaleX(-1); }
 .callui #localVideo.back { transform: none; }
-.call-top { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; text-shadow: 0 2px 8px rgba(0,0,0,.4); }
+.call-top { position: relative; z-index: 2; margin-top: 34px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; text-shadow: 0 2px 8px rgba(0,0,0,.4); }
 .call-top b { font-family: var(--display); font-size: 1.8rem; font-weight: 600; }
 .call-top span { font-weight: 700; opacity: .9; font-variant-numeric: tabular-nums; }
 .hear { border: none; border-radius: 99px; background: #fff; color: #241a46; font-weight: 900; font-size: 1rem; padding: 10px 18px; margin-top: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.3); animation: hop 1.2s ease-in-out infinite; }
@@ -461,7 +461,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
 .health span { background: rgba(0,0,0,.35); border-radius: 99px; padding: 4px 10px; font-size: .78rem; font-weight: 800; }
 .health span.ok { background: rgba(60,194,122,.85); }
 .health span.bad { background: rgba(229,56,79,.9); }
-.callmin { position: absolute; z-index: 4; top: calc(14px + env(safe-area-inset-top, 0px)); left: max(14px, env(safe-area-inset-left, 0px)); border: none; border-radius: 99px; background: rgba(255,255,255,.2); color: #fff; font-weight: 900; font-size: .95rem; padding: 8px 14px; backdrop-filter: blur(6px); }
+.callmin { position: absolute; z-index: 6; top: calc(14px + env(safe-area-inset-top, 0px)); left: max(14px, env(safe-area-inset-left, 0px)); border: none; border-radius: 99px; background: rgba(255,255,255,.2); color: #fff; font-weight: 900; font-size: .95rem; padding: 8px 14px; backdrop-filter: blur(6px); }
 .callpill { position: fixed; z-index: 66; top: calc(8px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px;
   background: #3cc27a; color: #fff; border-radius: 99px; padding: 5px; box-shadow: 0 8px 20px rgba(0,0,0,.25); max-width: calc(100% - 24px); }
 .pill-main { border: none; background: none; color: #fff; font-weight: 900; font-size: .9rem; display: flex; align-items: center; gap: 8px; padding: 4px 10px; min-width: 0; font-variant-numeric: tabular-nums; }
@@ -774,6 +774,7 @@ body.call-min main { padding-top: 60px; }
     <button class="cbtn accept" type="button" id="callAccept" aria-label="Accept">📞</button>
   </div>
   <div class="call-btns" id="callBtns">
+    <div class="cwrap"><button class="cbtn" type="button" id="callBack" aria-label="Back to Sparks (keep the call going)">🏠</button><span>Back</span></div>
     <div class="cwrap"><button class="cbtn" type="button" id="callMute" aria-pressed="false" aria-label="Mute your microphone">🎙️</button><span id="callMuteLbl">Mute</span></div>
     <div class="cwrap" id="callCamWrap"><button class="cbtn" type="button" id="callCam" aria-pressed="false" aria-label="Turn camera off">📷</button><span id="callCamLbl">Camera</span></div>
     <div class="cwrap" id="callFlipWrap"><button class="cbtn" type="button" id="callFlip" aria-label="Switch camera">🔄</button><span>Flip</span></div>
@@ -2612,7 +2613,7 @@ body.call-min main { padding-top: 60px; }
     stopRing();
     $("callIncoming").hidden = true; $("callBtns").hidden = false; $("callMin").hidden = false;
     call = { id: d.id, role: "callee", video: !!d.video, connected: false };
-    showCallUI("Connecting…");
+    showCallUI("Connecting…"); $("callMin").hidden = false;
     try { call.local = await getMedia(call.video); }
     catch { toast("Allow the microphone" + (call.video ? " and camera" : "") + " for Sparks."); await writeSession({ ...d, status: "declined", at: Date.now() }); cleanupCall(); return; }
     if (call.video) { $("localVideo").srcObject = call.local; $("localVideo").play().catch(() => {}); }
@@ -2700,6 +2701,7 @@ body.call-min main { padding-top: 60px; }
     if (call.video && call.local) { $("localVideo").play().catch(() => {}); $("remoteVideo").play().catch(() => {}); }
   }
   $("callMin").addEventListener("click", minimizeCall);
+  $("callBack").addEventListener("click", minimizeCall);
   $("pillOpen").addEventListener("click", expandCall);
   $("pillMute").addEventListener("click", () => { if (call && call.local) setMuted(!call.muted); });
   $("pillEnd").addEventListener("click", () => hangUp("ended"));
