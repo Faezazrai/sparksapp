@@ -426,6 +426,41 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
 .chat-map-bar .btn { padding: 8px 14px; font-size: .85rem; }
 #chatMapBtn[aria-expanded="true"] { background: var(--pink); color: #fff; }
 
+/* Photos & videos in chat */
+.msg.media-msg { padding: 4px; background: #fff; }
+.msg.me.media-msg { background: var(--pink); }
+.media-msg img, .media-msg video { display: block; width: 220px; max-width: 100%; height: auto; min-height: 120px; border-radius: 16px; background: var(--well); object-fit: cover; }
+.media-msg .vid { position: relative; }
+.media-msg .vid::after { content: "▶"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 2.4rem; text-shadow: 0 2px 8px rgba(0,0,0,.5); pointer-events: none; }
+.media-msg time { padding: 2px 6px 0; }
+.msg.sending { opacity: .7; font-weight: 700; }
+.viewer { position: fixed; inset: 0; z-index: 80; background: rgba(20,8,16,.94); display: grid; place-items: center; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+.viewer img, .viewer video { max-width: 100vw; max-height: 86vh; max-height: 86dvh; }
+.viewer .vclose { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(255,255,255,.9); color: var(--pink-deep); font-size: 1.4rem; font-weight: 900; }
+.call-log { align-self: center; background: var(--card); color: var(--ink); border-radius: 16px; padding: 8px 14px; font-weight: 800; font-size: .88rem; box-shadow: 0 2px 0 var(--line); text-align: center; }
+.call-log small { display: block; color: var(--muted); font-weight: 700; font-size: .72rem; }
+.call-log button { margin-top: 4px; border: none; background: var(--pink); color: #fff; border-radius: 99px; padding: 4px 12px; font-weight: 800; font-size: .78rem; }
+
+/* Calls */
+.callui { position: fixed; inset: 0; z-index: 70; background: radial-gradient(120% 70% at 50% 0%, #5a3f7a 0%, #241a46 70%); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: calc(28px + env(safe-area-inset-top, 0px)) 16px calc(28px + env(safe-area-inset-bottom, 0px)); overflow: hidden; }
+.callui #remoteVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+.callui #localVideo { position: absolute; top: calc(16px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); width: 104px; height: 150px; object-fit: cover; border-radius: 16px; border: 2px solid #fff; background: #222; z-index: 3; transform: scaleX(-1); }
+.callui #localVideo.back { transform: none; }
+.call-top { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; text-shadow: 0 2px 8px rgba(0,0,0,.4); }
+.call-top b { font-family: var(--display); font-size: 1.8rem; font-weight: 600; }
+.call-top span { font-weight: 700; opacity: .9; font-variant-numeric: tabular-nums; }
+.call-avatar { width: 150px; height: 170px; animation: bob 2.6s ease-in-out infinite; }
+.call-avatar svg { width: 100%; height: 100%; }
+.callui.ringing .call-avatar { animation: hop 1s ease-in-out infinite; }
+.callui.has-video .call-avatar { display: none; }
+.call-btns, .call-incoming { position: relative; z-index: 2; display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+.cbtn { width: 64px; height: 64px; border-radius: 50%; border: none; background: rgba(255,255,255,.2); color: #fff; font-size: 1.5rem; display: grid; place-items: center; backdrop-filter: blur(6px); }
+.cbtn[aria-pressed="true"] { background: #fff; color: #241a46; }
+.cbtn.end { background: #e5384f; transform: rotate(135deg); }
+.cbtn.accept { background: #3cc27a; animation: hop 1s ease-in-out infinite; }
+.cbtn small { display: none; }
+
 @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
 </style>
 
@@ -667,6 +702,8 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     <button class="chat-back" type="button" id="chatClose" aria-label="Back">‹</button>
     <div class="chat-avatar" id="chatAvatar" aria-hidden="true"></div>
     <div class="chat-who"><b id="chatName">Sayang</b><small id="chatStatus">Our little chat</small></div>
+    <button class="chat-back" type="button" id="callVoiceBtn" aria-label="Voice call">📞</button>
+    <button class="chat-back" type="button" id="callVideoBtn" aria-label="Video call">🎥</button>
     <button class="chat-back" type="button" id="chatMapBtn" aria-label="Show the map" aria-expanded="false">📍</button>
   </div>
   <div class="chat-map" id="chatMap" hidden>
@@ -684,9 +721,38 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
   </div>
   <form class="composer" id="composer">
     <button class="plus" type="button" id="trayToggle" aria-label="Stickers and more" aria-expanded="false">+</button>
+    <button class="plus" type="button" id="attachBtn" aria-label="Send a photo or video">📷</button>
+    <input type="file" id="attachInput" accept="image/*,video/*" hidden>
     <input type="text" id="chatInput" maxlength="500" placeholder="Message…" autocomplete="off" enterkeyhint="send">
     <button class="sendbtn" type="submit" id="chatSend" aria-label="Send">➤</button>
   </form>
+</div>
+
+<div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="Photo or video">
+  <button class="vclose" type="button" id="viewerClose" aria-label="Close">✕</button>
+  <div id="viewerBody"></div>
+</div>
+
+<div class="callui" id="callUI" hidden role="dialog" aria-modal="true" aria-labelledby="callName">
+  <video id="remoteVideo" playsinline autoplay muted hidden></video>
+  <audio id="remoteAudio" autoplay playsinline></audio>
+  <video id="localVideo" playsinline autoplay muted hidden></video>
+  <div class="call-top">
+    <div class="call-avatar" id="callAvatar" aria-hidden="true"></div>
+    <b id="callName">Sayang</b>
+    <span id="callState">Calling…</span>
+  </div>
+  <div class="call-incoming" id="callIncoming" hidden>
+    <button class="cbtn end" type="button" id="callDecline" aria-label="Decline">📞</button>
+    <button class="cbtn accept" type="button" id="callAccept" aria-label="Accept">📞</button>
+  </div>
+  <div class="call-btns" id="callBtns">
+    <button class="cbtn" type="button" id="callMute" aria-pressed="false" aria-label="Mute">🎙️</button>
+    <button class="cbtn" type="button" id="callCam" aria-pressed="false" aria-label="Camera off">📷</button>
+    <button class="cbtn" type="button" id="callFlip" aria-label="Switch camera">🔄</button>
+    <button class="cbtn" type="button" id="callSpeaker" aria-pressed="false" aria-label="Penguin view">🐧</button>
+    <button class="cbtn end" type="button" id="callEnd" aria-label="End call">📞</button>
+  </div>
 </div>
 
 <div class="overlay" id="historyPanel" hidden>
@@ -1995,6 +2061,8 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     if (m.k === "coin") return `flipped a coin: ${m.res}`;
     if (m.k === "dice") return `rolled a ${m.res} 🎲`;
     if (m.k === "pick") return `picked our food: ${m.res}`;
+    if (m.k === "media") return m.mime && m.mime.startsWith("video") ? "sent a video 🎬" : "sent a photo 📷";
+    if (m.k === "call") return m.res === "missed" ? `missed call ${m.video ? "🎥" : "📞"}` : `${m.video ? "video" : "voice"} call, ${fmtDur(m.dur || 0)}`;
     return "sent you something";
   }
   function onTheirChat() {
@@ -2087,6 +2155,28 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
       } else if (m.k === "truth") {
         b.classList.add("card-msg");
         b.append(el("div", "card-kind", "Sweet truth"), el("div", "card-q", m.q), el("div", "card-res", mine2 ? `${oN} answers in the chat` : "Answer in a message 💌"));
+      } else if (m.k === "media") {
+        b.classList.add("media-msg");
+        const isVid = m.mime && m.mime.startsWith("video");
+        const wrap = el("div", isVid ? "vid" : "");
+        const media = isVid ? el("video") : el("img");
+        if (isVid) { media.muted = true; media.playsInline = true; media.preload = "metadata"; media.setAttribute("playsinline", ""); }
+        else { media.alt = mine2 ? "Photo you sent" : `Photo from ${nm(m.s)}`; media.loading = "lazy"; }
+        if (m.w && m.h) media.style.aspectRatio = `${m.w} / ${m.h}`;
+        const cached = mediaUrls.get(m.path);
+        if (cached) media.src = cached + (isVid ? "#t=0.1" : "");
+        else mediaUrl(m.path).then((u) => { if (u) media.src = u + (isVid ? "#t=0.1" : ""); });
+        wrap.appendChild(media); b.appendChild(wrap);
+        b.addEventListener("click", (ev) => { ev.stopPropagation(); openViewer(m); });
+      } else if (m.k === "call") {
+        b.className = "call-log";
+        b.append(document.createTextNode(m.res === "missed" ? `${mine2 ? "No answer" : "Missed call"} ${m.video ? "🎥" : "📞"}` : `${m.video ? "Video" : "Voice"} call ${m.video ? "🎥" : "📞"}`),
+          el("small", "", m.res === "missed" ? fmtTime(m.t) : `${fmtDur(m.dur || 0)} · ${fmtTime(m.t)}`));
+        const cb = el("button", "", "Call back"); cb.type = "button";
+        cb.addEventListener("click", (ev) => { ev.stopPropagation(); startCall(!!m.video); });
+        b.appendChild(cb);
+        list.appendChild(b);
+        continue;
       } else if (m.k === "coin" || m.k === "dice" || m.k === "pick") {
         b.classList.add("card-msg");
         const icon = m.k === "coin" ? "🪙" : m.k === "dice" ? ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"][m.res - 1] : "🍽️";
@@ -2120,6 +2210,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     // "Seen" under my last message
     const myLast = msgs.filter((m) => m.s === side).pop();
     if (myLast && chatTheirs && (chatTheirs.readAt || 0) >= myLast.t && msgs[msgs.length - 1] === myLast) list.appendChild(el("div", "seen", "Seen ✓✓"));
+    if (uploading > 0) list.appendChild(el("div", "msg me sending", uploading > 1 ? `Sending ${uploading} files…` : "Sending…"));
     if (typingOther) { const t = el("div", "typing"); t.append(el("i"), el("i"), el("i")); list.appendChild(t); }
     if (scrollDown || atBottom) list.scrollTop = list.scrollHeight;
   }
@@ -2197,6 +2288,280 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
   });
   $("chatInput").addEventListener("focus", () => { if (!$("tray").hidden) { $("tray").hidden = true; $("trayToggle").setAttribute("aria-expanded", "false"); } setTimeout(() => renderChat(true), 300); });
 
+  // ---------- photos & videos ----------
+  const mediaUrls = new Map();
+  async function mediaUrl(path) {
+    if (mediaUrls.has(path)) return mediaUrls.get(path);
+    if (!window.sparksMedia) return null;
+    try { const u = await window.sparksMedia.url(path); mediaUrls.set(path, u); return u; } catch { return null; }
+  }
+  function openViewer(m) {
+    const body = $("viewerBody"); body.textContent = "";
+    const isVid = m.mime && m.mime.startsWith("video");
+    const media = isVid ? el("video") : el("img");
+    if (isVid) { media.controls = true; media.autoplay = true; media.playsInline = true; media.setAttribute("playsinline", ""); }
+    else media.alt = "Photo";
+    mediaUrl(m.path).then((u) => { if (u) media.src = u; else toast("Couldn't load this. Check your connection."); });
+    body.appendChild(media);
+    $("viewer").hidden = false;
+  }
+  function closeViewer() { const v = $("viewerBody").querySelector("video"); if (v) v.pause(); $("viewer").hidden = true; $("viewerBody").textContent = ""; }
+  $("viewerClose").addEventListener("click", closeViewer);
+  $("viewer").addEventListener("click", (e) => { if (e.target === $("viewer")) closeViewer(); });
+  function shrinkImage(file) {
+    return new Promise((res) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.round(img.naturalWidth * scale), h = Math.round(img.naturalHeight * scale);
+        const c = document.createElement("canvas"); c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        c.toBlob((blob) => res(blob ? { blob, w, h, mime: "image/jpeg", ext: "jpg" } : null), "image/jpeg", .82);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); res(null); };
+      img.src = url;
+    });
+  }
+  function videoSize(file) {
+    return new Promise((res) => {
+      const url = URL.createObjectURL(file), v = document.createElement("video");
+      v.preload = "metadata"; v.muted = true;
+      v.onloadedmetadata = () => { res({ w: v.videoWidth, h: v.videoHeight, dur: Math.round(v.duration || 0) }); URL.revokeObjectURL(url); };
+      v.onerror = () => { res({}); URL.revokeObjectURL(url); };
+      setTimeout(() => res({}), 4000);
+      v.src = url;
+    });
+  }
+  let uploading = 0;
+  async function sendMedia(file) {
+    if (!window.sparksMedia) { toast("Photos work in the installed Sparks app."); return; }
+    if (!chatReady) { toast("Chat is still loading…"); return; }
+    const isVid = file.type.startsWith("video");
+    if (isVid && file.size > 50 * 1024 * 1024) { toast("That video is over 50 MB. Try a shorter clip."); return; }
+    uploading++; renderChat(true);
+    try {
+      let up, meta = {};
+      if (isVid) {
+        const ext = (file.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
+        meta = await videoSize(file);
+        up = { blob: file, mime: file.type || "video/mp4", ext };
+      } else {
+        up = await shrinkImage(file);
+        if (!up) up = { blob: file, mime: file.type || "image/jpeg", ext: (file.name.split(".").pop() || "jpg").toLowerCase() };
+        else meta = { w: up.w, h: up.h };
+      }
+      const path = await window.sparksMedia.upload(up.blob, up.ext, up.mime);
+      mediaUrls.delete(path);
+      sendMsg({ k: "media", path, mime: up.mime, ...meta }, isVid ? "sent you a video 🎬" : "sent you a photo 📷");
+    } catch (e) {
+      toast("Couldn't send that: " + ((e && e.message) || "upload failed"));
+    } finally { uploading--; renderChat(true); }
+  }
+  $("attachBtn").addEventListener("click", () => $("attachInput").click());
+  $("attachInput").addEventListener("change", () => {
+    const f = $("attachInput").files && $("attachInput").files[0];
+    $("attachInput").value = "";
+    if (f) sendMedia(f);
+  });
+
+  // ---------- voice & video calls (WebRTC, signalled through the shared store) ----------
+  const fmtDur = (sec) => { sec = Math.max(0, Math.round(sec)); const m = Math.floor(sec / 60), s2 = sec % 60; return `${m}:${String(s2).padStart(2, "0")}`; };
+  let call = null, callSession = null, callTick = null, wakeLock = null;
+  const iceServers = () => (window.SPARKS_CONFIG && window.SPARKS_CONFIG.iceServers) || [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
+  function iceDone(pc) {
+    return new Promise((res) => {
+      if (pc.iceGatheringState === "complete") return res();
+      const f = () => { if (pc.iceGatheringState === "complete") { pc.removeEventListener("icegatheringstatechange", f); res(); } };
+      pc.addEventListener("icegatheringstatechange", f);
+      setTimeout(res, 3500);
+    });
+  }
+  async function getMedia(video, facing) {
+    return navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      video: video ? { facingMode: facing || "user", width: { ideal: 640 }, height: { ideal: 960 } } : false
+    });
+  }
+  function showCallUI(state) {
+    const o = other(side);
+    $("callUI").hidden = false;
+    $("callName").textContent = nm(o);
+    $("callAvatar").innerHTML = penguinSVG({ st: "happy", acc: ((docOf(o) || {}).acc) || defaultAcc(o) }, o === "pg");
+    $("callState").textContent = state;
+    $("callUI").classList.toggle("ringing", !!(call && !call.connected));
+  }
+  function setVideoUI() {
+    const v = !!(call && call.video);
+    $("localVideo").hidden = !v || !call.local; $("callCam").hidden = !v; $("callFlip").hidden = !v; $("callSpeaker").hidden = !v;
+    const remoteHasVideo = v && call.remote && call.remote.getVideoTracks().length > 0 && !call.penguinView;
+    $("remoteVideo").hidden = !remoteHasVideo;
+    $("callUI").classList.toggle("has-video", remoteHasVideo);
+  }
+  function makePC() {
+    const pc = new RTCPeerConnection({ iceServers: iceServers() });
+    pc.ontrack = (e) => {
+      call.remote = e.streams[0];
+      $("remoteAudio").srcObject = call.remote; $("remoteAudio").play().catch(() => {});
+      $("remoteVideo").srcObject = call.remote; $("remoteVideo").play().catch(() => {});
+      setVideoUI();
+    };
+    pc.onconnectionstatechange = () => {
+      if (!call) return;
+      if (pc.connectionState === "connected" && !call.connected) {
+        call.connected = true; call.startedAt = Date.now();
+        $("callUI").classList.remove("ringing");
+        clearInterval(callTick); callTick = setInterval(() => { if (call) $("callState").textContent = fmtDur((Date.now() - call.startedAt) / 1000); }, 1000);
+        $("callState").textContent = "0:00";
+        if (navigator.vibrate) try { navigator.vibrate(40); } catch {}
+      }
+      if (pc.connectionState === "failed") { toast("Couldn't connect the call. Try again on Wi-Fi."); hangUp("ended"); }
+    };
+    return pc;
+  }
+  function unlockAudio() { $("remoteAudio").play().catch(() => {}); }
+  async function writeSession(d) { callSession = d; try { await db.doc("call/session").set(d); } catch { toast("Couldn't reach the call service."); } }
+  async function startCall(video) {
+    if (!db || !side) return;
+    if (call) { toast("You're already in a call"); return; }
+    if (!navigator.mediaDevices || !window.RTCPeerConnection) { toast("This phone can't make calls from Sparks."); return; }
+    unlockAudio();
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    call = { id, role: "caller", video, connected: false };
+    showCallUI("Getting ready…"); setVideoUI();
+    try { call.local = await getMedia(video); }
+    catch { toast(video ? "Allow the camera and microphone for Sparks to call." : "Allow the microphone for Sparks to call."); cleanupCall(); return; }
+    if (!call || call.id !== id) { call && call.local && call.local.getTracks().forEach((t) => t.stop()); return; }
+    if (video) { $("localVideo").srcObject = call.local; $("localVideo").play().catch(() => {}); }
+    setVideoUI();
+    const pc = call.pc = makePC();
+    call.local.getTracks().forEach((t) => pc.addTrack(t, call.local));
+    await pc.setLocalDescription(await pc.createOffer());
+    $("callState").textContent = "Calling…";
+    await iceDone(pc);
+    if (!call || call.id !== id) return;
+    await writeSession({ id, from: side, to: other(side), video, status: "ringing", offer: pc.localDescription.sdp, at: Date.now() });
+    notifyHook({ k: "call", text: video ? "video" : "voice" });
+    try { wakeLock = await navigator.wakeLock.request("screen"); } catch {}
+    call.ringTimer = setTimeout(() => { if (call && call.id === id && !call.answered) hangUp("missed"); }, 45000);
+  }
+  async function acceptCall() {
+    const d = callSession;
+    if (!d || d.status !== "ringing" || d.to !== side) return;
+    unlockAudio();
+    $("callIncoming").hidden = true; $("callBtns").hidden = false;
+    call = { id: d.id, role: "callee", video: !!d.video, connected: false };
+    showCallUI("Connecting…");
+    try { call.local = await getMedia(call.video); }
+    catch { toast("Allow the microphone" + (call.video ? " and camera" : "") + " for Sparks."); await writeSession({ ...d, status: "declined", at: Date.now() }); cleanupCall(); return; }
+    if (call.video) { $("localVideo").srcObject = call.local; $("localVideo").play().catch(() => {}); }
+    setVideoUI();
+    const pc = call.pc = makePC();
+    call.local.getTracks().forEach((t) => pc.addTrack(t, call.local));
+    await pc.setRemoteDescription({ type: "offer", sdp: d.offer });
+    await pc.setLocalDescription(await pc.createAnswer());
+    await iceDone(pc);
+    if (!call || call.id !== d.id) return;
+    await writeSession({ ...d, status: "active", answer: pc.localDescription.sdp, at: Date.now() });
+    try { wakeLock = await navigator.wakeLock.request("screen"); } catch {}
+  }
+  async function declineCall() {
+    const d = callSession;
+    $("callUI").hidden = true;
+    if (d && d.status === "ringing") await writeSession({ ...d, status: "declined", at: Date.now() });
+  }
+  async function hangUp(reason) {
+    if (!call) return;
+    const c = call, d = callSession;
+    if (c.role === "caller" && !c.answered && reason === "ended") reason = "missed";
+    if (d && d.id === c.id && d.status !== "ended") await writeSession({ ...d, status: reason === "missed" ? "missed" : "ended", at: Date.now() });
+    cleanupCall(reason);
+  }
+  function cleanupCall(reason) {
+    const c = call; call = null;
+    clearInterval(callTick); callTick = null;
+    if (c) {
+      clearTimeout(c.ringTimer);
+      if (c.pc) try { c.pc.close(); } catch {}
+      if (c.local) c.local.getTracks().forEach((t) => t.stop());
+      if (c.role === "caller" && reason && chatReady) {
+        sendMsg({ k: "call", res: reason === "missed" || reason === "declined" ? "missed" : "ended", video: !!c.video, dur: c.startedAt ? Math.round((Date.now() - c.startedAt) / 1000) : 0 },
+          reason === "missed" ? `tried to call you ${c.video ? "🎥" : "📞"}` : "ended the call");
+      }
+    }
+    $("remoteAudio").srcObject = null; $("remoteVideo").srcObject = null; $("localVideo").srcObject = null;
+    $("callUI").hidden = true; $("callIncoming").hidden = true; $("callBtns").hidden = false;
+    $("callMute").setAttribute("aria-pressed", "false"); $("callCam").setAttribute("aria-pressed", "false"); $("callSpeaker").setAttribute("aria-pressed", "false");
+    if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+  }
+  async function onSession(d) {
+    callSession = d;
+    if (!d || !side) return;
+    const fresh = Date.now() - (d.at || 0) < 50000;
+    if (d.status === "ringing" && d.to === side && fresh && !call) {
+      showCallUI(d.video ? "Video call… 🎥" : "Voice call… 📞");
+      $("callUI").classList.add("ringing");
+      $("callIncoming").hidden = false; $("callBtns").hidden = true;
+      $("localVideo").hidden = true; $("remoteVideo").hidden = true;
+      if (navigator.vibrate) try { navigator.vibrate([400, 200, 400, 200, 400]); } catch {}
+      return;
+    }
+    if (!$("callIncoming").hidden && (d.status !== "ringing" || !fresh) && !call) {
+      $("callUI").hidden = true; $("callIncoming").hidden = true; $("callBtns").hidden = false;
+      if (d.status === "ended" || d.status === "missed") toast(`Missed call from ${nm(other(side))}`);
+      return;
+    }
+    if (call && d.id === call.id) {
+      if (call.role === "caller" && d.status === "active" && d.answer && !call.answered) {
+        call.answered = true; clearTimeout(call.ringTimer);
+        $("callState").textContent = "Connecting…";
+        try { await call.pc.setRemoteDescription({ type: "answer", sdp: d.answer }); } catch { toast("Couldn't connect the call."); hangUp("ended"); }
+      } else if (d.status === "declined") { toast(`${nm(other(side))} can't talk right now`); cleanupCall("declined"); }
+      else if (d.status === "ended" || d.status === "missed") { toast("Call ended"); cleanupCall(call.role === "caller" ? "ended" : null); }
+    }
+  }
+  $("callVoiceBtn").addEventListener("click", () => startCall(false));
+  $("callVideoBtn").addEventListener("click", () => startCall(true));
+  $("callAccept").addEventListener("click", acceptCall);
+  $("callDecline").addEventListener("click", declineCall);
+  $("callEnd").addEventListener("click", () => hangUp("ended"));
+  $("callMute").addEventListener("click", () => {
+    if (!call || !call.local) return;
+    const on = $("callMute").getAttribute("aria-pressed") !== "true";
+    call.local.getAudioTracks().forEach((t) => (t.enabled = !on));
+    $("callMute").setAttribute("aria-pressed", String(on)); $("callMute").setAttribute("aria-label", on ? "Unmute" : "Mute");
+  });
+  $("callCam").addEventListener("click", () => {
+    if (!call || !call.local) return;
+    const off = $("callCam").getAttribute("aria-pressed") !== "true";
+    call.local.getVideoTracks().forEach((t) => (t.enabled = !off));
+    $("callCam").setAttribute("aria-pressed", String(off)); $("callCam").setAttribute("aria-label", off ? "Camera on" : "Camera off");
+  });
+  $("callFlip").addEventListener("click", async () => {
+    if (!call || !call.video || !call.pc) return;
+    call.facing = call.facing === "environment" ? "user" : "environment";
+    try {
+      const ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: call.facing, width: { ideal: 640 }, height: { ideal: 960 } } });
+      const nt = ns.getVideoTracks()[0];
+      const sender = call.pc.getSenders().find((x) => x.track && x.track.kind === "video");
+      if (sender) await sender.replaceTrack(nt);
+      call.local.getVideoTracks().forEach((t) => { t.stop(); call.local.removeTrack(t); });
+      call.local.addTrack(nt);
+      $("localVideo").srcObject = call.local; $("localVideo").classList.toggle("back", call.facing === "environment");
+    } catch { toast("Couldn't switch camera."); }
+  });
+  $("callSpeaker").addEventListener("click", () => {
+    if (!call) return;
+    call.penguinView = !call.penguinView;
+    $("callSpeaker").setAttribute("aria-pressed", String(call.penguinView));
+    setVideoUI();
+  });
+  function subscribeCall() {
+    if (!db || !side) return;
+    unsubs.push(db.doc("call/session").onSnapshot((snap) => onSession(snap.exists ? snap.data() : null), () => {}));
+  }
+  addEventListener("pagehide", () => { if (call) hangUp("ended"); });
+
   let recentLive = false, liveTimer;
   function incoming() {
     travel(other(side)); hop(other(side));
@@ -2227,6 +2592,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     subscribeGames();
     subscribeChat();
     subscribeLoc();
+    subscribeCall();
     subscribeLetters();
     unsubs.push(db.doc("live/" + other(side)).onSnapshot((snap) => { liveOther = snap.exists ? snap.data() : null; renderStatus(); tickHold(); }, () => {}));
   }

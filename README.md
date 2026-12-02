@@ -42,6 +42,18 @@ Put in your Supabase **Project URL**, the **anon public** key (from Project Sett
 ### 4. GitHub Pages
 In this repo, go to **Settings → Pages → Source: GitHub Actions**. Every push to `main` then publishes to `https://<your-username>.github.io/sparksapp/`.
 
+### 5. Photos & videos (chat)
+In **SQL Editor**, run `supabase/migrations/002_media.sql`. It creates a private `media` storage bucket that only the two members can read (files are shown through short-lived signed links). Videos can be up to 50 MB.
+
+### 6. Calls (optional extra)
+Voice and video calls connect phone-to-phone using free public STUN servers. That works on most Wi-Fi; some mobile networks need a relay (TURN) server. If calls on mobile data get stuck on "Connecting…", create a free TURN account (e.g. Cloudflare Calls or Metered) and add it to `app/config.js`:
+```js
+iceServers: [
+  { urls: "stun:stun.l.google.com:19302" },
+  { urls: "turn:YOUR-TURN-HOST:3478", username: "…", credential: "…" }
+]
+```
+
 ## Installing on your phones
 - **Her Android (Chrome):** open the link, tap **Install app** (or ⋮ → Add to Home screen), open Sparks, create your password (first time) or sign in, then tap **Turn on notifications**.
 - **Your iPhone (Safari, iOS 16.4 or later):** open the link, tap **Share → Add to Home Screen**, open Sparks **from the home-screen icon**, create your password (first time) or sign in, then tap **Turn on notifications**. iPhones only allow notifications for apps added to the Home Screen.

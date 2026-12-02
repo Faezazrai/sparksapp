@@ -146,6 +146,24 @@
     me = { side, user: session.user };
     dbApi = makeDb();
     roomApi = makeRoom();
+    // Photos & videos: a private Supabase Storage bucket that only the two members can read.
+    const mediaCache = new Map();
+    window.sparksMedia = Object.freeze({
+      async upload(blob, ext, mime) {
+        const path = `${me.side}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}.${ext || "bin"}`;
+        const { error } = await sb.storage.from("media").upload(path, blob, { contentType: mime, upsert: false, cacheControl: "31536000" });
+        if (error) throw new Error(/bucket not found/i.test(error.message) ? "photo storage isn't set up yet (run 002_media.sql)" : error.message);
+        return path;
+      },
+      async url(path) {
+        const hit = mediaCache.get(path);
+        if (hit && hit.exp > Date.now()) return hit.url;
+        const { data, error } = await sb.storage.from("media").createSignedUrl(path, 6 * 3600);
+        if (error) throw error;
+        mediaCache.set(path, { url: data.signedUrl, exp: Date.now() + 5.5 * 3600e3 });
+        return data.signedUrl;
+      }
+    });
     resolveReady(true);
     setupPush();
   }
@@ -362,7 +380,7 @@
     const otherOnScreen = roomApi && roomApi.peers().some((p) => !p.isMe && p.presence && p.presence.side === otherSide &&
       p.presence.visible === true && Date.now() - (p.presence.ts || 0) < 150e3);
     if (otherOnScreen) return;
-    const gap = entry.k === "spark" ? 60e3 : entry.k === "chat" ? 2500 : 8e3;
+    const gap = entry.k === "spark" ? 60e3 : entry.k === "chat" ? 2500 : entry.k === "call" ? 0 : 8e3;
     const now = Date.now();
     if (now - (lastSent[entry.k] || 0) < gap) return;
     lastSent[entry.k] = now;
@@ -377,6 +395,7 @@
       entry.k === "answer" ? "answered today's question. Your turn!" :
       entry.k === "quiz" ? "finished today's quiz. Your turn!" :
       entry.k === "meet" ? "set the date for your next meet-up 💗" :
+      entry.k === "call" ? (entry.text === "video" ? "is video calling you 🎥 Open Sparks to answer" : "is calling you 📞 Open Sparks to answer") :
       entry.k === "loc" ? "is sharing their location with you 📍" :
       entry.k === "chat" ? String(entry.text || "sent you a message").slice(0, 150) :
       entry.k === "game" ? String(entry.text || "played a game with you 🎮").slice(0, 120) :
