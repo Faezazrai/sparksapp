@@ -322,8 +322,10 @@ body.monthsary {
   width: 62px; height: 62px; border-radius: 50%; border: 3px solid #fff; background: var(--pink); color: #fff; font-size: 1.7rem;
   box-shadow: 0 8px 20px rgba(224,68,126,.4); display: grid; place-items: center; padding: 0; }
 .chat-fab .badge { position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--butter); color: #6b3a00; font-weight: 900; font-size: .75rem; display: grid; place-items: center; border: 2px solid #fff; }
-.chat { position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column; height: 100%; height: 100dvh;
+.chat { position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column; height: 100%; height: 100dvh; box-sizing: border-box;
   background: radial-gradient(110% 55% at 50% -5%, #fff2f7 0%, var(--bg) 55%, var(--bg-2) 100%); padding-top: env(safe-area-inset-top, 0px); }
+.chat-head, .composer, .tray, .chat-map { flex: none; }
+.chat-list { min-height: 0; }
 .chat-head { display: flex; align-items: center; gap: 10px; background: var(--card); border-bottom: 2px solid var(--line);
   padding-block: 10px; padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
 .chat-back { border: none; background: var(--well); border-radius: 50%; width: 40px; height: 40px; font-size: 1.3rem; color: var(--pink-deep); font-weight: 900; padding: 0; flex: none; }
@@ -462,16 +464,18 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
 .health span.ok { background: rgba(60,194,122,.85); }
 .health span.bad { background: rgba(229,56,79,.9); }
 .callmin { position: absolute; z-index: 6; top: calc(14px + env(safe-area-inset-top, 0px)); left: max(14px, env(safe-area-inset-left, 0px)); border: none; border-radius: 99px; background: rgba(255,255,255,.2); color: #fff; font-weight: 900; font-size: .95rem; padding: 8px 14px; backdrop-filter: blur(6px); }
-.callpill { position: fixed; z-index: 66; top: calc(8px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px;
-  background: #3cc27a; color: #fff; border-radius: 99px; padding: 5px; box-shadow: 0 8px 20px rgba(0,0,0,.25); max-width: calc(100% - 24px); }
-.pill-main { border: none; background: none; color: #fff; font-weight: 900; font-size: .9rem; display: flex; align-items: center; gap: 8px; padding: 4px 10px; min-width: 0; font-variant-numeric: tabular-nums; }
-.pill-main span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pill-dot { width: 9px; height: 9px; border-radius: 50%; background: #fff; animation: twinkle 1.4s ease-in-out infinite; flex: none; }
-.pill-btn { width: 36px; height: 36px; border-radius: 50%; border: none; background: rgba(255,255,255,.25); color: #fff; font-size: 1rem; padding: 0; flex: none; }
+.callpill { position: fixed; z-index: 66; right: max(12px, env(safe-area-inset-right, 0px)); top: 38%; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  background: #3cc27a; color: #fff; border-radius: 26px; padding: 8px 6px; box-shadow: 0 10px 26px rgba(0,0,0,.3); width: 86px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.callpill.dragging { opacity: .9; box-shadow: 0 14px 32px rgba(0,0,0,.35); }
+.pill-face { width: 52px; height: 58px; pointer-events: none; }
+.pill-face svg { width: 100%; height: 100%; }
+.pill-row { display: flex; gap: 6px; }
+.pill-main { border: none; background: none; color: #fff; font-weight: 900; font-size: .78rem; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0; min-width: 0; font-variant-numeric: tabular-nums; }
+.pill-main span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 76px; }
+.pill-dot { position: absolute; top: 8px; left: 10px; width: 9px; height: 9px; border-radius: 50%; background: #fff; animation: twinkle 1.4s ease-in-out infinite; }
+.pill-btn { width: 32px; height: 32px; border-radius: 50%; border: none; background: rgba(255,255,255,.25); color: #fff; font-size: 1rem; padding: 0; flex: none; }
 .pill-btn.muted { background: #e5384f; }
 .pill-btn.end { background: #e5384f; transform: rotate(135deg); }
-body.call-min .chat { padding-top: calc(54px + env(safe-area-inset-top, 0px)); }
-body.call-min main { padding-top: 60px; }
 .call-avatar { width: 150px; height: 170px; animation: bob 2.6s ease-in-out infinite; }
 .call-avatar svg { width: 100%; height: 100%; }
 .callui.ringing .call-avatar { animation: hop 1s ease-in-out infinite; }
@@ -792,9 +796,12 @@ body.call-min main { padding-top: 60px; }
 </div>
 
 <div class="callpill" id="callPill" hidden>
-  <button type="button" class="pill-main" id="pillOpen" aria-label="Return to the call"><span class="pill-dot" aria-hidden="true"></span><span id="pillText">On a call</span></button>
-  <button type="button" class="pill-btn" id="pillMute" aria-label="Mute">🎙️</button>
-  <button type="button" class="pill-btn end" id="pillEnd" aria-label="End call">📞</button>
+  <span class="pill-dot" aria-hidden="true"></span>
+  <button type="button" class="pill-main" id="pillOpen" aria-label="Return to the call"><span class="pill-face" id="pillFace" aria-hidden="true"></span><span id="pillText">On a call</span></button>
+  <div class="pill-row">
+    <button type="button" class="pill-btn" id="pillMute" aria-label="Mute">🎙️</button>
+    <button type="button" class="pill-btn end" id="pillEnd" aria-label="End call">📞</button>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2472,7 +2479,7 @@ body.call-min main { padding-top: 60px; }
         call.connected = true; call.startedAt = Date.now();
         stopRing(); startHealth();
         $("callUI").classList.remove("ringing");
-        clearInterval(callTick); callTick = setInterval(() => { if (call) { const t = fmtDur((Date.now() - call.startedAt) / 1000); $("callState").textContent = t; $("pillText").textContent = `${nm(other(side))} · ${t}`; } }, 1000);
+        clearInterval(callTick); callTick = setInterval(() => { if (call) { const t = fmtDur((Date.now() - call.startedAt) / 1000); $("callState").textContent = t; $("pillText").textContent = t; } }, 1000);
         $("callState").textContent = "0:00";
         attachRemote();
         if (navigator.vibrate) try { navigator.vibrate(40); } catch {}
@@ -2690,7 +2697,8 @@ body.call-min main { padding-top: 60px; }
   function minimizeCall() {
     if (!call) return;
     $("callUI").hidden = true;
-    $("pillText").textContent = call.connected ? `${nm(other(side))} · ${$("callState").textContent}` : `Calling ${nm(other(side))}…`;
+    $("pillText").textContent = call.connected ? $("callState").textContent : "Calling…";
+    { const o = other(side); $("pillFace").innerHTML = penguinSVG({ st: "happy", acc: ((docOf(o) || {}).acc) || defaultAcc(o) }, o === "pg"); }
     $("callPill").hidden = false; document.body.classList.add("call-min");
     fitChat();
   }
@@ -2702,7 +2710,35 @@ body.call-min main { padding-top: 60px; }
   }
   $("callMin").addEventListener("click", minimizeCall);
   $("callBack").addEventListener("click", minimizeCall);
-  $("pillOpen").addEventListener("click", expandCall);
+  // Drag the bubble anywhere; a tap (no real movement) opens the call again.
+  (function dragPill() {
+    const pill = $("callPill");
+    let sx = 0, sy = 0, ox = 0, oy = 0, moved = false, dragging = false, pid = null;
+    pill.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".pill-btn")) return;
+      const r = pill.getBoundingClientRect();
+      sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top; moved = false; dragging = true; pid = e.pointerId;
+    });
+    pill.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (!moved && Math.hypot(dx, dy) < 6) return;
+      if (!moved) { moved = true; pill.classList.add("dragging"); try { pill.setPointerCapture(pid); } catch {} }
+      const w = pill.offsetWidth, h = pill.offsetHeight;
+      const x = Math.min(Math.max(6, ox + dx), innerWidth - w - 6), y = Math.min(Math.max(6, oy + dy), innerHeight - h - 6);
+      pill.style.left = x + "px"; pill.style.top = y + "px"; pill.style.right = "auto";
+    });
+    const end = (e) => {
+      if (!dragging) return; dragging = false; pill.classList.remove("dragging");
+      if (!moved && e && e.type === "pointerup" && e.target.closest && e.target.closest("#pillOpen")) { expandCall(); return; }
+      if (moved) {   // snap to the nearest side
+        const r = pill.getBoundingClientRect();
+        if (r.left + r.width / 2 < innerWidth / 2) { pill.style.left = "12px"; pill.style.right = "auto"; } else { pill.style.left = "auto"; pill.style.right = "12px"; }
+      }
+    };
+    pill.addEventListener("pointerup", end); pill.addEventListener("pointercancel", end);
+    $("pillOpen").addEventListener("click", (e) => { if (e.detail === 0) expandCall(); });   // keyboard Enter/Space
+  })();
   $("pillMute").addEventListener("click", () => { if (call && call.local) setMuted(!call.muted); });
   $("pillEnd").addEventListener("click", () => hangUp("ended"));
   $("callMicRestart").addEventListener("click", restartMic);
