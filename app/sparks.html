@@ -1532,6 +1532,10 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     $("surpBgThumb").hidden = !bgPath;
     if (bgPath) mediaUrl(bgPath).then((u) => { if (u) $("surpBgThumb").src = u; });
     $("surpBgPick").disabled = !db;
+    // Background photos and Preview are only on Baby's phone (Subang Jaya side).
+    const herPhone = side === "pg";
+    $("surpBgPick").hidden = herPhone; $("surpPreview").hidden = herPhone;
+    if (herPhone) { $("surpBgRemove").hidden = true; $("surpBgThumb").hidden = true; }
     $("surpSave").disabled = !db;
     $("surpInput").placeholder = `Happy ${monthsLabel(tg.nextMonths)}, ${nm(o)}…`;
     const forMe = surprises[`${tg.next}_${o}`];
