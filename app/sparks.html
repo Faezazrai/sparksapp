@@ -1515,6 +1515,11 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     const s0 = surprises[`${k}_${from}`], l0 = letters[`${k}_${from}`];
     return (s0 && s0.text) || (l0 && l0.text) || DEFAULT_SURPRISE;
   };
+  // Background for a surprise: the sender's photo, or else whichever photo either of you picked.
+  const surpriseBg = (k, from) => {
+    const a = surprises[`${k}_${from}`], b = surprises[`${k}_${other(from)}`];
+    return (a && a.bg) || (b && b.bg) || null;
+  };
   const DEFAULT_SURPRISE = "Every month with you is my favourite month. Thank you for loving me from far away. I can't wait to hug you for real 💗";
   function renderSurpriseEditor() {
     if (!side) return;
@@ -1588,14 +1593,14 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
   });
   $("annivSurprise").addEventListener("click", () => {
     const tg = together(), o = other(side), s0 = surprises[`${tg.next}_${o}`];
-    showSurprise({ text: surpriseText(tg.next, o), from: o, to: side, bg: s0 && s0.bg });
+    showSurprise({ text: surpriseText(tg.next, o), from: o, to: side, bg: surpriseBg(tg.next, o) });
   });
   function maybeSurprise() {
     if (!side || !mineReady || surpShowing) return;
     const tg = together();
     if (!tg.isDay) return;
     const id = `${tg.next}_${other(side)}`;
-    if (!surprisesLoaded[id]) return;
+    if (!surprisesLoaded[id] || !surprisesLoaded[`${tg.next}_${side}`]) return;
     const key = "sparks.surpriseSeen." + tg.next;
     const seenRaw = ls.get(key), seenAt = seenRaw === "1" ? 1 : Number(seenRaw || 0);
     const s0 = surprises[id];
@@ -1603,7 +1608,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     if (!isNew) return;
     ls.set(key, String((s0 && s0.at) || 1));
     surpShowing = true;   // hold the slot while we wait a moment
-    setTimeout(() => { surpShowing = false; showSurprise({ text: surpriseText(tg.next, other(side)), from: other(side), to: side, first: true, reply: !!(s0 && s0.reply), bg: s0 && s0.bg }); }, 900);
+    setTimeout(() => { surpShowing = false; showSurprise({ text: surpriseText(tg.next, other(side)), from: other(side), to: side, first: true, reply: !!(s0 && s0.reply), bg: surpriseBg(tg.next, other(side)) }); }, 900);
   }
   function showSurprise({ text, from, to, preview: isPreview, first, reply, bg }) {
     if (surpShowing) return;
