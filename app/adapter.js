@@ -39,7 +39,7 @@
       const now = Date.now();
       if (now - lastTap < 350 && e.changedTouches.length === 1) {
         e.preventDefault();
-        const t = e.target && e.target.closest ? e.target.closest("button, a, label, input, textarea, select, [role=tab]") : null;
+        const t = e.target && e.target.closest ? e.target.closest("button, a, label, input, textarea, select, [role=tab], [data-tap]") : null;
         if (t) {
           if (t.matches("input, textarea, select")) t.focus();
           else if (!t.disabled && !t.classList.contains("hold-btn")) t.click();

@@ -521,7 +521,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
 .sp-badge b { display: block; font-size: 1.8rem; } .sp-badge small { font-size: .62rem; letter-spacing: 1px; text-transform: uppercase; }
 .surprise.opened .sp-badge { transition: transform .6s .9s cubic-bezier(.2,1.8,.4,1); transform: translateX(-50%) scale(1); }
 .sp-stage { position: relative; width: 240px; height: 210px; display: flex; align-items: flex-end; justify-content: center; }
-.sp-msg { position: relative; background: rgba(255,255,255,.96); color: var(--ink); border-radius: 22px; padding: 16px 18px; max-width: 340px; width: 100%; box-shadow: 0 12px 30px rgba(0,0,0,.25); text-align: left; min-height: 3em; }
+.sp-msg { position: relative; background: rgba(255,255,255,.96); color: var(--ink); border-radius: 22px; padding: 16px 18px; max-width: 340px; width: 100%; box-shadow: 0 12px 30px rgba(0,0,0,.25); text-align: left; min-height: 3em; max-height: 34vh; overflow-y: auto; }
 .sp-msg p { margin: 0; font-size: 1.08rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
 .sp-msg .sig { margin-top: 8px; text-align: right; font-family: var(--display); font-weight: 600; color: var(--pink-deep); }
 .sp-msg .caret { display: inline-block; width: 2px; height: 1.1em; background: var(--pink-deep); vertical-align: -2px; animation: twinkle .8s steps(1) infinite; }
@@ -558,7 +558,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
       <div class="place"><span class="dot" id="dot-pg"></span><b id="name-pg">Sayang</b><small>Pasir Gudang</small></div>
     </div>
     <p class="status" id="status">Opening your little corner…</p>
-    <p class="together" id="together"></p>
+    <p class="together" id="together" data-tap></p>
   </section>
 
   <section class="anniv" id="anniv" hidden aria-labelledby="annivTitle">
@@ -567,7 +567,6 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     <div class="names" id="annivNames">Baby &amp; Sayang</div>
     <div class="names" id="annivDays"></div>
     <div class="row" style="justify-content:center">
-      <button class="btn" type="button" id="annivLetters">Open our letters</button>
       <button class="btn" type="button" id="annivSurprise" hidden>🎁 Open my surprise</button>
     </div>
   </section>
@@ -706,13 +705,13 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
   </section>
 
   <section class="card" aria-labelledby="hLetters" id="lettersCard">
-    <h2 id="hLetters">Monthsary letters</h2>
-    <p class="sub" id="lettersSub">Write each other a letter. It stays sealed until the 14th.</p>
+    <h2 id="hLetters">Monthsary surprise</h2>
+    <p class="sub" id="lettersSub" hidden></p>
     <div id="letters" style="display:flex;flex-direction:column;gap:10px"></div>
     <div class="surp-edit" id="surpEdit">
       <b id="surpTitle">🎁 Surprise for Sayang</b>
       <span class="sub" id="surpSub">When Sayang opens Sparks on the 14th, a gift box pops up. Write the message that appears when it opens.</span>
-      <textarea id="surpInput" maxlength="280" rows="3" placeholder="Happy monthsary, sayang…"></textarea>
+      <textarea id="surpInput" maxlength="1500" rows="4" placeholder="Happy monthsary, sayang…"></textarea>
       <div class="row" style="justify-content:space-between;align-items:center">
         <button class="ghost" type="button" id="surpPreview">Preview</button>
         <button class="btn" type="button" id="surpSave">Save surprise</button>
@@ -772,6 +771,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     <div class="row">
       <button class="btn" type="submit">Save</button>
       <button class="ghost" type="button" id="openHistory">History</button>
+      <button class="ghost" type="button" id="previewMonthsary">Preview monthsary</button>
       <button class="ghost" type="button" id="switchSide">Switch phone owner</button>
       <button class="ghost" type="button" id="closeSettings">Close</button>
     </div>
@@ -1422,16 +1422,21 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     document.body.appendChild(box);
   }
   let previewTaps = 0, previewTimer;
-  $("together").addEventListener("click", () => {
-    previewTaps++; clearTimeout(previewTimer); previewTimer = setTimeout(() => (previewTaps = 0), 2000);
-    if (previewTaps < 5) return;
-    previewTaps = 0; previewOn = !previewOn;
+  function togglePreview() {
+    previewOn = !previewOn;
     try { sessionStorage.setItem("sparks.preview", previewOn ? "1" : "0"); } catch {}
     celebratedToday = false;
     $("qText").textContent = todaysQuestion(); renderTogether(); renderSurpriseEditor();
-    toast(previewOn ? "Monthsary preview on 💗" : "Preview off");
+    $("previewMonthsary").textContent = previewOn ? "Stop monthsary preview" : "Preview monthsary";
+    toast(previewOn ? "Monthsary preview on 💗 (only on your phone)" : "Preview off");
+    if (previewOn) window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+  }
+  $("together").addEventListener("click", () => {
+    previewTaps++; clearTimeout(previewTimer); previewTimer = setTimeout(() => (previewTaps = 0), 2500);
+    if (previewTaps < 5) return;
+    previewTaps = 0; togglePreview();
   });
-  $("annivLetters").addEventListener("click", () => $("lettersCard").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }));
+  $("previewMonthsary").addEventListener("click", () => { $("settings").hidden = true; togglePreview(); });
 
   // ---------- mood ----------
   const MOODS = [["🥰", "in love"], ["😊", "happy"], ["🥺", "missing you"], ["😴", "sleepy"], ["😩", "tired"], ["📚", "busy"], ["😤", "grumpy"], ["🤒", "unwell"]];
@@ -1474,7 +1479,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     const keys = new Set([tg.next]); if (tg.prev) keys.add(tg.prev);
     for (const k of keys) for (const s2 of SIDES) {
       const id = `${k}_${s2}`;
-      letterSubs.push(db.doc("letters/" + id).onSnapshot((snap) => { letters[id] = snap.exists ? snap.data() : null; renderLetters(); }, () => {}));
+      letterSubs.push(db.doc("letters/" + id).onSnapshot((snap) => { letters[id] = snap.exists ? snap.data() : null; renderLetters(); renderSurpriseEditor(); }, () => {}));
     }
     for (const s2 of SIDES) {
       const id = `${tg.next}_${s2}`;
@@ -1488,6 +1493,10 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
   // ---------- monthsary surprise ----------
   const surprises = {}, surprisesLoaded = {};
   let surpDraft = null, surpShowing = false;
+  const surpriseText = (k, from) => {
+    const s0 = surprises[`${k}_${from}`], l0 = letters[`${k}_${from}`];
+    return (s0 && s0.text) || (l0 && l0.text) || DEFAULT_SURPRISE;
+  };
   const DEFAULT_SURPRISE = "Every month with you is my favourite month. Thank you for loving me from far away. I can't wait to hug you for real 💗";
   function renderSurpriseEditor() {
     if (!side) return;
@@ -1496,7 +1505,8 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     $("surpSub").textContent = tg.isDay
       ? `It's the day! ${nm(o)} sees your surprise the first time they open Sparks today. You can still change the message.`
       : `When ${nm(o)} opens Sparks on ${pretty(tg.next)}, a gift box pops up. Write the message that appears when it opens.`;
-    if (surpDraft == null && document.activeElement !== $("surpInput")) $("surpInput").value = mineS ? mineS.text : "";
+    const myLetter = letters[`${tg.next}_${side}`];
+    if (surpDraft == null && document.activeElement !== $("surpInput")) $("surpInput").value = mineS ? mineS.text : (myLetter ? myLetter.text : "");
     $("surpSave").textContent = mineS ? "Update surprise" : "Save surprise";
     $("surpSave").disabled = !db;
     $("surpInput").placeholder = `Happy ${monthsLabel(tg.nextMonths)}, ${nm(o)}…`;
@@ -1510,7 +1520,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     const tg = together();
     $("surpSave").disabled = true;
     try {
-      await db.doc(`surprise/${tg.next}_${side}`).set({ text: text.slice(0, 280), at: Date.now() });
+      await db.doc(`surprise/${tg.next}_${side}`).set({ text: text.slice(0, 1500), at: Date.now() });
       surpDraft = null; toast(`Surprise saved 🎁 ${nm(other(side))} sees it on ${pretty(tg.next)}`);
     } catch { toast("Couldn't save. Try again."); }
     $("surpSave").disabled = false;
@@ -1521,7 +1531,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
   });
   $("annivSurprise").addEventListener("click", () => {
     const tg = together(), o = other(side), s0 = surprises[`${tg.next}_${o}`];
-    showSurprise({ text: s0 ? s0.text : DEFAULT_SURPRISE, from: o, to: side });
+    showSurprise({ text: surpriseText(tg.next, o), from: o, to: side });
   });
   function maybeSurprise() {
     if (!side || !mineReady || surpShowing) return;
@@ -1533,7 +1543,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     if (ls.get(key) === "1") return;
     ls.set(key, "1");
     const s0 = surprises[id];
-    setTimeout(() => showSurprise({ text: s0 ? s0.text : DEFAULT_SURPRISE, from: other(side), to: side, first: true }), 900);
+    setTimeout(() => showSurprise({ text: surpriseText(tg.next, other(side)), from: other(side), to: side, first: true }), 900);
   }
   function showSurprise({ text, from, to, preview: isPreview, first }) {
     if (surpShowing) return;
@@ -1563,9 +1573,8 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     msg.append(ptxt, sig);
     const actions = el("div", "sp-actions"); actions.hidden = true;
     const love = el("button", "btn", `Send love back 💗`); love.type = "button";
-    const toLetters = el("button", "ghost", "Open our letters 💌"); toLetters.type = "button";
     const close = el("button", "ghost", "Close"); close.type = "button";
-    actions.append(love, toLetters, close);
+    actions.append(love, close);
     ov.append(title, sub, stage, msg, actions);
     document.body.appendChild(ov);
     const fx0 = $("fx").style.zIndex; $("fx").style.zIndex = "95";
@@ -1591,7 +1600,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
         typer = setInterval(() => {
           i++; ptxt.textContent = text.slice(0, i);
           if (i >= text.length) { clearInterval(typer); caret.remove(); sig.hidden = false; actions.hidden = false; }
-        }, 38);
+        }, Math.max(10, Math.min(38, 5000 / Math.max(1, text.length))));
       }, 1500);
       if (!isPreview && first && db && chatReady) notifyHook({ k: "chat", text: "just opened your monthsary surprise 🎁💗" });
     };
@@ -1603,7 +1612,6 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
       if (chatReady) sendMsg({ k: "fx", fx: "hearts" }, "loved your monthsary surprise 💗");
       toast("Love sent 💗");
     });
-    toLetters.addEventListener("click", () => { finish(); $("lettersCard").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); });
     close.addEventListener("click", finish);
   }
   function letterBox(who, text) {
@@ -1619,6 +1627,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
   }
   let letterDraft = null;
   function renderLetters() {
+    const box0 = $("letters"); if (box0) { box0.textContent = ""; box0.hidden = true; } return;   // letters replaced by the surprise
     const box = $("letters"); if (!box) return;
     box.textContent = "";
     if (!side) return;
