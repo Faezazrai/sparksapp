@@ -528,6 +528,9 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
 .sp-actions { position: relative; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .sp-actions .btn { background: #fff; color: #c2185b; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
 .sp-actions .ghost { background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.5); color: #fff; }
+.sp-reply { position: relative; display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 340px; }
+.sp-reply-title { font-family: var(--display); font-weight: 600; font-size: 1.1rem; }
+.sp-reply textarea { background: rgba(255,255,255,.96); color: var(--ink); border: none; border-radius: 18px; padding: 12px 14px; min-height: 120px; }
 .sp-preview { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.3); border-radius: 99px; padding: 4px 12px; font-size: .78rem; font-weight: 800; }
 .surp-edit { display: flex; flex-direction: column; gap: 8px; background: linear-gradient(135deg, #fff0f5, #fff6e3); border: 2px dashed var(--line); border-radius: 18px; padding: 12px; }
 .surp-edit b { font-family: var(--display); font-weight: 600; color: var(--pink-deep); }
@@ -1540,12 +1543,15 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     const id = `${tg.next}_${other(side)}`;
     if (!surprisesLoaded[id]) return;
     const key = "sparks.surpriseSeen." + tg.next;
-    if (ls.get(key) === "1") return;
-    ls.set(key, "1");
+    const seenRaw = ls.get(key), seenAt = seenRaw === "1" ? 1 : Number(seenRaw || 0);
     const s0 = surprises[id];
-    setTimeout(() => showSurprise({ text: surpriseText(tg.next, other(side)), from: other(side), to: side, first: true }), 900);
+    const isNew = !seenRaw || (s0 && (s0.at || 0) > seenAt);
+    if (!isNew) return;
+    ls.set(key, String((s0 && s0.at) || 1));
+    surpShowing = true;   // hold the slot while we wait a moment
+    setTimeout(() => { surpShowing = false; showSurprise({ text: surpriseText(tg.next, other(side)), from: other(side), to: side, first: true, reply: !!(s0 && s0.reply) }); }, 900);
   }
-  function showSurprise({ text, from, to, preview: isPreview, first }) {
+  function showSurprise({ text, from, to, preview: isPreview, first, reply }) {
     if (surpShowing) return;
     surpShowing = true;
     const tg = together();
@@ -1554,7 +1560,7 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     const ov = el("div", "surprise"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Monthsary surprise");
     ov.appendChild(el("div", "rays"));
     if (isPreview) ov.appendChild(el("div", "sp-preview", `Preview: this is what ${nm(to)} will see`));
-    const title = el("div", "sp-title", `${nm(to)}, you have a surprise 🎁`);
+    const title = el("div", "sp-title", reply ? `${nm(from)} wrote you back 🎁` : `${nm(to)}, you have a surprise 🎁`);
     const sub = el("div", "sp-sub", "Tap the gift to open it");
     const stage = el("div", "sp-stage");
     const gift = el("button", "gift"); gift.type = "button"; gift.setAttribute("aria-label", "Open the gift");
@@ -1572,16 +1578,24 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     const ptxt = el("p"); const caret = el("span", "caret"); const sig = el("div", "sig", `— ${nm(from)}`); sig.hidden = true;
     msg.append(ptxt, sig);
     const actions = el("div", "sp-actions"); actions.hidden = true;
-    const love = el("button", "btn", `Send love back 💗`); love.type = "button";
+    const love = el("button", "ghost", `Send love 💗`); love.type = "button";
+    const writeBack = el("button", "btn", `Write back to ${nm(from)} 💌`); writeBack.type = "button";
+    const replyBox = el("div", "sp-reply"); replyBox.hidden = true;
+    const replyIn = el("textarea"); replyIn.id = "surpReply"; replyIn.maxLength = 1500; replyIn.rows = 4; replyIn.placeholder = `Dear ${nm(from)},…`;
+    const replySend = el("button", "btn", "Send my surprise 🎁"); replySend.type = "button";
+    const replyCancel = el("button", "ghost", "Not now"); replyCancel.type = "button";
+    const replyRow = el("div", "sp-actions"); replyRow.append(replyCancel, replySend);
+    replyBox.append(el("div", "sp-reply-title", `Your surprise for ${nm(from)}`), replyIn, replyRow);
     const close = el("button", "ghost", "Close"); close.type = "button";
-    actions.append(love, close);
-    ov.append(title, sub, stage, msg, actions);
+    actions.append(writeBack, love, close);
+    ov.append(title, sub, stage, msg, actions, replyBox);
     document.body.appendChild(ov);
     const fx0 = $("fx").style.zIndex; $("fx").style.zIndex = "95";
     let opened = false, typer = null, rainer = null;
     const finish = () => {
       clearInterval(typer); clearInterval(rainer);
       $("fx").style.zIndex = fx0; ov.remove(); surpShowing = false;
+      setTimeout(maybeSurprise, 400);   // a reply may have arrived while this one was open
     };
     const open = () => {
       if (opened) return; opened = true;
@@ -1606,6 +1620,26 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     };
     gift.addEventListener("click", open);
     msg.addEventListener("click", () => { if (typer && ptxt.textContent.length < text.length) { clearInterval(typer); ptxt.textContent = text; caret.remove(); sig.hidden = false; actions.hidden = false; } });
+    writeBack.addEventListener("click", () => {
+      actions.hidden = true; replyBox.hidden = false;
+      stage.style.display = "none"; sub.hidden = true;
+      setTimeout(() => replyIn.focus(), 50);
+    });
+    replyCancel.addEventListener("click", () => { replyBox.hidden = true; actions.hidden = false; stage.style.display = ""; sub.hidden = false; });
+    replySend.addEventListener("click", async () => {
+      const t = replyIn.value.trim();
+      if (!t) { replyIn.focus(); return; }
+      if (isPreview) { toast(`In the real one, this sends your surprise to ${nm(from)} 🎁`); return; }
+      if (!db) return;
+      replySend.disabled = true;
+      try {
+        await db.doc(`surprise/${tg.next}_${side}`).set({ text: t.slice(0, 1500), at: Date.now(), reply: true });
+        notifyHook({ k: "chat", text: "wrote you back a monthsary surprise 🎁 Open Sparks!" });
+        const r = replySend.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 60, true); rain("💌", 14);
+        toast(`Sent! ${nm(from)} gets a surprise too 🎁`);
+        setTimeout(finish, 1400);
+      } catch { toast("Couldn't send. Try again."); replySend.disabled = false; }
+    });
     love.addEventListener("click", () => {
       if (isPreview) { toast("In the real one, this sends love back to you 💗"); return; }
       playFx("hearts");
