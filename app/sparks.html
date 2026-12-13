@@ -492,6 +492,15 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
   padding: calc(24px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
   background: radial-gradient(120% 80% at 50% 30%, #ff6f9e 0%, #c2185b 55%, #6b0f3a 100%); animation: sp-fade .6s ease-out; }
 @keyframes sp-fade { from { opacity: 0; } }
+.surprise .sp-photo { position: absolute; inset: -4%; background-size: cover; background-position: center; opacity: 0; transition: opacity 1.4s ease, transform 12s ease-out; pointer-events: none; }
+.surprise .sp-photo.ready { opacity: .32; }
+.surprise.opened .sp-photo.ready { opacity: .78; transform: scale(1.06); }
+.surprise .sp-tint { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 80% at 50% 30%, rgba(255,111,158,.35) 0%, rgba(194,24,91,.55) 60%, rgba(107,15,58,.8) 100%); opacity: 0; transition: opacity 1.4s; }
+.surprise.has-photo .sp-tint { opacity: 1; }
+.surprise.opened.has-photo .sp-tint { opacity: .55; }
+.surprise.has-photo .rays { mix-blend-mode: soft-light; }
+.surp-bg { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.surp-bg img { width: 54px; height: 72px; object-fit: cover; border-radius: 10px; border: 2px solid #fff; box-shadow: 0 2px 0 var(--line); }
 .surprise .rays { position: absolute; left: 50%; top: 42%; width: 900px; height: 900px; margin: -450px 0 0 -450px; opacity: 0; pointer-events: none;
   background: repeating-conic-gradient(rgba(255,255,255,.14) 0 10deg, transparent 10deg 20deg); border-radius: 50%; transition: opacity 1s; animation: sp-spin 30s linear infinite; }
 .surprise.opened .rays { opacity: 1; }
@@ -715,6 +724,12 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
       <b id="surpTitle">🎁 Surprise for Sayang</b>
       <span class="sub" id="surpSub">When Sayang opens Sparks on the 14th, a gift box pops up. Write the message that appears when it opens.</span>
       <textarea id="surpInput" maxlength="1500" rows="4" placeholder="Happy monthsary, sayang…"></textarea>
+      <div class="surp-bg">
+        <img id="surpBgThumb" alt="Background photo" hidden>
+        <button class="ghost" type="button" id="surpBgPick">🖼️ Add background photo</button>
+        <button class="ghost" type="button" id="surpBgRemove" hidden>Remove</button>
+        <input type="file" id="surpBgInput" accept="image/*" hidden>
+      </div>
       <div class="row" style="justify-content:space-between;align-items:center">
         <button class="ghost" type="button" id="surpPreview">Preview</button>
         <button class="btn" type="button" id="surpSave">Save surprise</button>
@@ -1510,7 +1525,13 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
       : `When ${nm(o)} opens Sparks on ${pretty(tg.next)}, a gift box pops up. Write the message that appears when it opens.`;
     const myLetter = letters[`${tg.next}_${side}`];
     if (surpDraft == null && document.activeElement !== $("surpInput")) $("surpInput").value = mineS ? mineS.text : (myLetter ? myLetter.text : "");
-    $("surpSave").textContent = mineS ? "Update surprise" : "Save surprise";
+    $("surpSave").textContent = mineS && mineS.text ? "Update surprise" : "Save surprise";
+    const bgPath = mineS && mineS.bg;
+    $("surpBgPick").textContent = bgPath ? "🖼️ Change photo" : "🖼️ Add background photo";
+    $("surpBgRemove").hidden = !bgPath;
+    $("surpBgThumb").hidden = !bgPath;
+    if (bgPath) mediaUrl(bgPath).then((u) => { if (u) $("surpBgThumb").src = u; });
+    $("surpBgPick").disabled = !db;
     $("surpSave").disabled = !db;
     $("surpInput").placeholder = `Happy ${monthsLabel(tg.nextMonths)}, ${nm(o)}…`;
     const forMe = surprises[`${tg.next}_${o}`];
@@ -1523,18 +1544,47 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     const tg = together();
     $("surpSave").disabled = true;
     try {
-      await db.doc(`surprise/${tg.next}_${side}`).set({ text: text.slice(0, 1500), at: Date.now() });
+      const cur = surprises[`${tg.next}_${side}`] || {};
+      await db.doc(`surprise/${tg.next}_${side}`).set({ ...cur, text: text.slice(0, 1500), at: Date.now() });
       surpDraft = null; toast(`Surprise saved 🎁 ${nm(other(side))} sees it on ${pretty(tg.next)}`);
     } catch { toast("Couldn't save. Try again."); }
     $("surpSave").disabled = false;
   });
+  $("surpBgPick").addEventListener("click", () => $("surpBgInput").click());
+  $("surpBgInput").addEventListener("change", async () => {
+    const f = $("surpBgInput").files && $("surpBgInput").files[0];
+    $("surpBgInput").value = "";
+    if (!f || !db || !side) return;
+    if (!window.sparksMedia) { toast("Photos work in the installed Sparks app."); return; }
+    const tg = together(), key = `surprise/${tg.next}_${side}`;
+    $("surpBgPick").disabled = true; $("surpBgPick").textContent = "Uploading…";
+    try {
+      const up = (await shrinkImage(f)) || { blob: f, ext: "jpg", mime: f.type || "image/jpeg" };
+      const path = await window.sparksMedia.upload(up.blob, up.ext, up.mime);
+      const cur = surprises[`${tg.next}_${side}`] || { text: "", at: Date.now() };
+      const next = { ...cur, bg: path, at: cur.at || Date.now() };
+      surprises[`${tg.next}_${side}`] = next;
+      await db.doc(key).set(next);
+      toast("Background photo added 🖼️");
+    } catch (e) { toast("Couldn't upload: " + ((e && e.message) || "try again")); }
+    renderSurpriseEditor();
+  });
+  $("surpBgRemove").addEventListener("click", async () => {
+    const tg = together(), cur = surprises[`${tg.next}_${side}`];
+    if (!cur || !db) return;
+    const next = { ...cur }; delete next.bg;
+    surprises[`${tg.next}_${side}`] = next;
+    try { await db.doc(`surprise/${tg.next}_${side}`).set(next); } catch {}
+    renderSurpriseEditor();
+  });
   $("surpPreview").addEventListener("click", () => {
     const text = $("surpInput").value.trim() || DEFAULT_SURPRISE;
-    showSurprise({ text, from: side, to: other(side), preview: true });
+    const mine0 = surprises[`${together().next}_${side}`];
+    showSurprise({ text, from: side, to: other(side), preview: true, bg: mine0 && mine0.bg });
   });
   $("annivSurprise").addEventListener("click", () => {
     const tg = together(), o = other(side), s0 = surprises[`${tg.next}_${o}`];
-    showSurprise({ text: surpriseText(tg.next, o), from: o, to: side });
+    showSurprise({ text: surpriseText(tg.next, o), from: o, to: side, bg: s0 && s0.bg });
   });
   function maybeSurprise() {
     if (!side || !mineReady || surpShowing) return;
@@ -1549,15 +1599,25 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
     if (!isNew) return;
     ls.set(key, String((s0 && s0.at) || 1));
     surpShowing = true;   // hold the slot while we wait a moment
-    setTimeout(() => { surpShowing = false; showSurprise({ text: surpriseText(tg.next, other(side)), from: other(side), to: side, first: true, reply: !!(s0 && s0.reply) }); }, 900);
+    setTimeout(() => { surpShowing = false; showSurprise({ text: surpriseText(tg.next, other(side)), from: other(side), to: side, first: true, reply: !!(s0 && s0.reply), bg: s0 && s0.bg }); }, 900);
   }
-  function showSurprise({ text, from, to, preview: isPreview, first, reply }) {
+  function showSurprise({ text, from, to, preview: isPreview, first, reply, bg }) {
     if (surpShowing) return;
     surpShowing = true;
     const tg = together();
     const n = Math.max(1, tg.isDay ? tg.months : tg.nextMonths);
     const label = n % 12 === 0 ? `${n / 12} year${n === 12 ? "" : "s"}` : `${n} month${n === 1 ? "" : "s"}`;
     const ov = el("div", "surprise"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Monthsary surprise");
+    const photo = el("div", "sp-photo"); ov.appendChild(photo); ov.appendChild(el("div", "sp-tint"));
+    if (bg) {
+      ov.classList.add("has-photo");
+      mediaUrl(bg).then((u) => {
+        if (!u) return;
+        const im = new Image();
+        im.onload = () => { photo.style.backgroundImage = `url("${u}")`; photo.classList.add("ready"); };
+        im.src = u;
+      });
+    }
     ov.appendChild(el("div", "rays"));
     if (isPreview) ov.appendChild(el("div", "sp-preview", `Preview: this is what ${nm(to)} will see`));
     const title = el("div", "sp-title", reply ? `${nm(from)} wrote you back 🎁` : `${nm(to)}, you have a surprise 🎁`);
@@ -1633,7 +1693,8 @@ body.chat-open .chat-fab, body.chat-open #sp-notify { display: none !important; 
       if (!db) return;
       replySend.disabled = true;
       try {
-        await db.doc(`surprise/${tg.next}_${side}`).set({ text: t.slice(0, 1500), at: Date.now(), reply: true });
+        const own = surprises[`${tg.next}_${side}`] || {};
+        await db.doc(`surprise/${tg.next}_${side}`).set({ ...own, text: t.slice(0, 1500), at: Date.now(), reply: true, bg: own.bg || bg || undefined });
         notifyHook({ k: "chat", text: "wrote you back a monthsary surprise 🎁 Open Sparks!" });
         const r = replySend.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 60, true); rain("💌", 14);
         toast(`Sent! ${nm(from)} gets a surprise too 🎁`);
